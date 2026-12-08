@@ -4,14 +4,21 @@
 
 [English](README.md) | 中文
 
-[![CI](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
-[![skills.sh](https://skills.sh/b/yuanhaorannnnnn/agent-skills)](https://skills.sh/yuanhaorannnnnn/agent-skills)
+## 从这里开始
 
-![agent-skills](assets/social-preview.zh.png)
+先预览可安装的 skill：
 
-`manifest.yaml` 是名称、启用状态、类别、调用方式和依赖关系的事实来源，与 `skills/*/SKILL.md` 目录一一对应。安装器把启用中的 skill 符号链接到通用 Agents 目录与 Claude Code 目录，源码只有一份。
+```bash
+npx skills add \
+  yuanhaorannnnnn/agent-skills \
+  --list
+```
+
+- [安装](#快速开始) · 通过标准 CLI 或本地 checkout。
+- [日常使用](#工作流闭环) · 查看交接、核验与收尾的职责。
+- [验证](#验证) · 检查清单、契约测试和安装链接。
+
+`manifest.yaml` 是名称、启用状态、类别、调用方式和依赖关系的事实来源，与 `skills/*/SKILL.md` 目录一一对应。安装器把启用中的 skill 链接到通用 Agents 目录，源码只有一份。
 
 > Not a prompt dump. Every skill declares its trigger boundary, its gates and its artifacts; the repository ships contract tests plus a `doctor` that fails when the manifest, the skill directories and the installed links disagree.
 
@@ -110,7 +117,7 @@ python3 -m unittest discover -s skills/acquisition/tests -p 'test_*.py'
 python3 -m unittest discover -s skills/passdown/tests -p 'test_*.py'
 ```
 
-CI 在每次 push 与 PR 上执行同一组命令，徽章状态就是真实结果。
+[GitHub Actions](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml) 在 push 和 PR 中运行同一组检查。
 
 ## 目录结构
 

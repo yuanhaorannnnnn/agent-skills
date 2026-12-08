@@ -4,12 +4,19 @@
 
 English | [中文](README.zh-CN.md)
 
-[![CI](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
-[![skills.sh](https://skills.sh/b/yuanhaorannnnnn/agent-skills)](https://skills.sh/yuanhaorannnnnn/agent-skills)
+## Start here
 
-![agent-skills](assets/social-preview.png)
+Preview the skill catalog before installing:
+
+```bash
+npx skills add \
+  yuanhaorannnnnn/agent-skills \
+  --list
+```
+
+- [Install](#quick-start) · use the standard CLI or a local checkout.
+- [Use a workflow](#a-concrete-workflow) · take a CI failure from diagnosis through closeout.
+- [Verify](#verification) · check the manifest, contract tests and installed links.
 
 For people building repeatable agent workflows: coding-agent users who want a task to leave evidence, reviewers who need an explicit verification step, and maintainers who do not want a growing folder of unscoped prompts.
 
@@ -133,7 +140,7 @@ python3 -m unittest discover -s skills/acquisition/tests -p 'test_*.py'
 python3 -m unittest discover -s skills/passdown/tests -p 'test_*.py'
 ```
 
-CI runs the same commands on every push and pull request; the badge above is the result, not a claim.
+[GitHub Actions](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml) runs the same checks on pushes and pull requests.
 
 ## Repository layout
 
