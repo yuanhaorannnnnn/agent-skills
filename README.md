@@ -1,55 +1,57 @@
 # agent-skills
 
-**Portable skills for coding agents. Install once, run in Claude Code and Codex.**
+**Contract-tested workflows and skills for coding agents — install once, run in Codex and Claude Code.**
 
-English | [中文](README.zh-CN.md)
+[![CI](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+[![skills.sh](https://skills.sh/b/yuanhaorannnnnn/agent-skills)](https://skills.sh/yuanhaorannnnnn/agent-skills)
 
-## Start here
+English | [简体中文](README.zh-CN.md) · [Install](#install) · [Workflow](#workflow) · [Skill Catalog](#skill-catalog) · [Verification](#verification)
 
-Preview the skill catalog before installing:
+> [!NOTE]
+> Not a prompt dump. Every skill declares its trigger boundary, verification gate, and artifacts in `manifest.yaml`; `node scripts/install.mjs doctor` fails whenever the manifest, skill directories, and installed symlinks disagree.
 
-```bash
-npx skills add \
-  yuanhaorannnnnn/agent-skills \
-  --list
+---
+
+## Highlights
+
+- **Single declarative registry (`manifest.yaml`)** — maps one-to-one onto `skills/*/SKILL.md` with explicit `enabled`, `category`, `invocation`, `role`, `calls`, and `handoffs` graphs (`calls` stay restricted to model-invoked skills; `handoffs` remain independent user-invoked transfers).
+- **Agent-neutral symlink installer** — links enabled skills plus `.scripts` into `~/.agents/skills/` without overwriting links owned by other sources, and prunes retired `~/.claude/skills/` links created by older installs.
+- **Gates before irreversible actions** — debugging (`neutralize`), alignment (`traceback`), closeout (`sanitize`), and design (`cover` / `breach`) encode reproduction, evidence, and confirmation explicitly.
+- **CI-enforced contracts** — pushes and pull requests run `doctor` plus three contract and unit test suites.
+
+---
+
+## Workflow
+
+```text
+INTAKE           STUDY            EXECUTE          VERIFY           SHIP
+┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
+│ passdown   │ → │ chart      │ → │ execute    │ → │ traceback  │ → │ sanitize   │
+│ handoff    │   │ study hub  │   │ run task   │   │ align gate │   │ close out  │
+└────────────┘   └────────────┘   └────────────┘   └────────────┘   └────────────┘
+
+Defect loop:   neutralize (root cause) → repair (bug ticket) → traceback (regression alignment)
+Learning loop: codify (guardrail) · after-action (post-mortem)
 ```
 
-- [Install](#quick-start) · use the standard CLI or a local checkout.
-- [Use a workflow](#a-concrete-workflow) · take a CI failure from diagnosis through closeout.
-- [Verify](#verification) · check the manifest, contract tests and installed links.
+Example CI-failure flow: start with `neutralize` to record reproduction and root-cause evidence, run `traceback` to verify plan/code/test alignment, then close out with `sanitize`. Domain skills also trigger from their own boundaries (e.g., `conops` for technical design docs, `after-action` for incident write-ups).
 
-For people building repeatable agent workflows: coding-agent users who want a task to leave evidence, reviewers who need an explicit verification step, and maintainers who do not want a growing folder of unscoped prompts.
+---
 
-Not a prompt dump. Every skill declares its trigger boundary, gates and artifacts. The repository ships contract tests plus a `doctor` that fails when the manifest, skill directories and installed links disagree.
+## Install
 
-`manifest.yaml` is the source of truth for each skill's `enabled` flag, category, invocation mode, role, `calls` dependencies and `handoffs` ownership transfers, and it maps one-to-one onto `skills/*/SKILL.md`. A handoff starts a separate independent skill execution; it is not a call and cannot create user-to-user nesting. The installer symlinks the enabled set into the generic Agents directory, so the source stays single; the retired Claude Code directory is pruned rather than written.
-
-## Install and verify in 30 seconds
+### Standard `skills` CLI (fastest, no clone)
 
 ```bash
-npx skills add yuanhaorannnnnn/agent-skills -s neutralize -a codex
+npx skills add yuanhaorannnnnn/agent-skills --list                    # preview catalog
+npx skills add yuanhaorannnnnn/agent-skills -s neutralize -a codex    # install one skill
+npx skills add yuanhaorannnnnn/agent-skills                           # install all
 ```
 
-This installs one skill through the standard `skills` CLI. Use the clone-based path below when you want to inspect the repository itself or run its local `doctor` check.
-
-## Why this is not another prompt collection
-
-- **Declarative registry** — `manifest.yaml` records `enabled`, `category`, `invocation`, `role`, `calls` and ownership `handoffs` per skill; `doctor` validates both graphs and keeps calls restricted to model-invoked skills while handoffs stay between independent user-invoked orchestrators/adapters.
-- **Contract tests** — repository-level tests check skill directories, references, invocation boundaries and workflow state; CI runs `doctor` plus three test suites on every push and pull request.
-- **Agent-neutral** — the installer only creates symlinks. It does not bind to one product and does not overwrite links owned by other sources.
-- **Gates before actions** — high-risk workflows encode confirmation, verification and external state changes as explicit gates instead of running by default.
-
-## Quick start
-
-**Option 1 — the standard skills CLI** (no clone required)
-
-```bash
-npx skills add yuanhaorannnnnn/agent-skills                                   # install all
-npx skills add yuanhaorannnnnn/agent-skills --list                            # preview first
-npx skills add yuanhaorannnnnn/agent-skills -s neutralize -a codex            # one skill
-```
-
-**Option 2 — clone and install locally** (Node.js 18+)
+<details>
+<summary><strong>Clone and install locally (Node.js 18+, enables local <code>doctor</code> and tests)</strong></summary>
 
 ```bash
 git clone https://github.com/yuanhaorannnnnn/agent-skills.git ~/.agents/repos/agent-skills
@@ -59,45 +61,27 @@ node scripts/install.mjs install
 node scripts/install.mjs doctor
 ```
 
-The installer links every enabled skill plus the shared `.scripts` directory into
-the single runtime directory `~/.agents/skills/`. Links that older installs created
-in the retired `~/.claude/skills/` runtime are pruned on every install; anything
-there owned by another source is left alone.
-
-Updating later:
+Update later:
 
 ```bash
 node scripts/install.mjs update    # git pull --ff-only, then reinstall
 ```
 
-## A concrete workflow
+</details>
 
-Suppose a coding-agent change fails in CI. Start with `neutralize` to record the reproduction and root-cause evidence, use `traceback` to check the approved plan against the implementation and executed tests, then use `sanitize` to scope the resulting commit and closeout record. Each stage has a declared boundary: `neutralize` diagnoses and fixes the defect; `traceback` does not replace tests; `sanitize` does not publish unrelated work.
+---
 
-Minimal local check after installation:
+## Skill Catalog
 
-```bash
-node scripts/install.mjs doctor
-```
+| Domain | Skills |
+|---|---|
+| **Workflow & Delivery** | `passdown` · `execute` · `sanitize` · `joint-ops` · `warroom` · `dossier` · `tasking` · `repair` |
+| **Debug, Review & Learning** | `neutralize` · `traceback` · `debrief` · `chart` · `codify` · `after-action` · `go-nogo` |
+| **Design & Writing** | `conops` · `paperwork` · `cover` · `breach` · `cartographic-recon` |
+| **Media, Browser & Automation** | `acquisition` · `wechat-capture` · `agent-browser` · `herdr` · `x-likes-digest` |
 
-`doctor` exits non-zero when the enabled manifest entries, source skill directories or installed links disagree. That is the smallest reproducible check that the installed skill set is internally consistent.
-
-## The workflow it encodes
-
-```text
-INTAKE           STUDY            EXECUTE          VERIFY           SHIP
-┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
-│passdown    │   │chart       │   │execute     │   │traceback   │   │sanitize    │
-│handoff     │   │study hub   │   │run task    │   │align       │   │close out   │
-└────────────┘   └────────────┘   └────────────┘   └────────────┘   └────────────┘
-
-When something breaks: neutralize (root cause) → repair (bug ticket) → traceback (regression alignment)
-When something is learned: codify (guardrail) → after-action (post-mortem)
-```
-
-Skills also fire from their own trigger boundaries: design docs route to `conops`, incident write-ups to `after-action`.
-
-## Skill catalog
+<details>
+<summary><strong>Full registry table (25 entries synced with <code>manifest.yaml</code>)</strong></summary>
 
 | Skill | Category | Invocation | Role | What it does |
 |---|---|---|---|---|
@@ -127,7 +111,11 @@ Skills also fire from their own trigger boundaries: design docs route to `conops
 | `warroom` | workflow | user | orchestrator | War Room: multi-model route review; `--joint` invites external providers or agents (local DSH adapter) |
 | `x-likes-digest` | automation | user | adapter | Weekly digest of liked posts on X |
 
-Adding, removing or disabling a skill means editing `manifest.yaml` first, then this table, then running the full verification.
+Adding, removing, or disabling a skill means editing `manifest.yaml` first, updating this table, and running the verification suite below.
+
+</details>
+
+---
 
 ## Verification
 
@@ -140,9 +128,10 @@ python3 -m unittest discover -s skills/acquisition/tests -p 'test_*.py'
 python3 -m unittest discover -s skills/passdown/tests -p 'test_*.py'
 ```
 
-[GitHub Actions](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml) runs the same checks on pushes and pull requests.
+[GitHub Actions](https://github.com/yuanhaorannnnnn/agent-skills/actions/workflows/ci.yml) runs the same checks on every push and pull request.
 
-## Repository layout
+<details>
+<summary><strong>Repository layout</strong></summary>
 
 ```text
 skills/<skill-name>/
@@ -153,22 +142,16 @@ skills/<skill-name>/
 └── templates/          # output templates (optional)
 scripts/
 ├── install.mjs         # install, update, list, doctor
-├── skill_telemetry.py  # privacy-safe local outcome events
-└── ...
+└── skill_telemetry.py  # privacy-safe local outcome events
 manifest.yaml           # skill registry
 tests/                  # repository contract and install tests
 ```
 
-## Contributing and security
+</details>
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing a skill or workflow. Report security issues privately through [SECURITY.md](SECURITY.md) instead of opening a public issue.
+## Boundaries, Contributing & License
 
-## Maturity boundaries
-
-The repository is iterating quickly and has no stable release; skill names, invocation contracts and install scope can change. There is no externally verified adoption or compatibility promise yet.
-
-**Language:** the skill bodies are currently written in Chinese, because that is the language they were developed and used in. The `description` frontmatter and the catalog above are the reliable English entry point. A translated English pass over the skill bodies is planned, not shipped — treat this README as accurate about what exists today.
-
-## License
-
-[MIT](LICENSE)
+- **Maturity**: Iterating quickly with no stable release; skill names, contracts, and install scope can change, with no externally verified adoption or compatibility promise yet.
+- **Language**: Skill bodies are currently written in Chinese (matching active use); `description` frontmatter and this README serve as the English entrypoint.
+- **Contributing & Security**: Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing a skill or workflow; report security issues privately through [SECURITY.md](SECURITY.md).
+- **License**: [MIT](LICENSE)
