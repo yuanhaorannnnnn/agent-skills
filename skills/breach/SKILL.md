@@ -92,8 +92,8 @@ another renderer:
 Before drafting or materially restructuring technical narrative in the selected mode,
 invoke `paperwork`. It owns the content model, reader task,
 information relationships, evidence calibration, and prose quality; Breach owns
-HTML structure, visual tokens, rendering, and provenance. Follow that skill's
-required calibration-corpus step before writing.
+HTML structure, visual tokens, rendering, and provenance. Load its calibration corpus
+only when authoring long-form or high-stakes narrative.
 
 Apply this discipline when generating page copy, explanations, conclusions,
 decision rationale, status narratives, or discussion-digest synthesis. If the

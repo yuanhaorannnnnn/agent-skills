@@ -33,7 +33,13 @@ def check_artifacts(workdir: Path, checks: list[dict]) -> list[dict]:
             if "equals" in check:
                 passed = content == check["equals"]
             if "contains" in check:
-                passed = passed and check["contains"] in (content or "")
+                haystack = (content or "").lower() if check.get("case_insensitive") else (content or "")
+                needle = check["contains"].lower() if check.get("case_insensitive") else check["contains"]
+                passed = passed and needle in haystack
+            if "contains_any" in check:
+                haystack = (content or "").lower() if check.get("case_insensitive") else (content or "")
+                needles = [n.lower() if check.get("case_insensitive") else n for n in check["contains_any"]]
+                passed = passed and any(n in haystack for n in needles)
             if check.get("absent"):
                 passed = not path.exists()
             results.append({"check": check, "passed": passed, "content": content})

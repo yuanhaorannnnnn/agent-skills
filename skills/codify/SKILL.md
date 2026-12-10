@@ -33,15 +33,7 @@ When the request asks how an incident was fixed, its chronology, failed attempts
 - 动作：该做什么（可执行命令句，不是“注意/小心/确认”）
 - 可检查结果：怎么知道做没做（可被代码、日志或 checklist 验证）
 
-不满足任一 → 不写 guardrail。多步流程交给 pattern / checklist / 脚本工具；
-单次事故且无复现证据的教训只记 raw，不 codify。禁止为写规则而写规则：
-颗粒度小的伪规则直接丢弃（历史教训：曾因堆积细粒度 rule 造成 guardian/
-autoreview 审核量与上下文膨胀）。
-
-参考依据：wiki 仓库 `queries/20260730-codex-custom-code-review-rules.md` 与
-`raw/config/20260723-codex-default.rules`（Codex custom rules 优化任务）——
-规则只写 consequential、non-obvious 的不变量；删除后 review 结果不变的规则
-不值得常驻；能写成测试 / lint / checklist / 脚本的约束，不占规则位。
+不满足任一 → 不写 guardrail。多步流程交给 pattern / checklist / 脚本工具；单次事故且无复现证据的教训只记 raw，不 codify。只保留 consequential、non-obvious 且删除后会改变结果的不变量；能写成测试 / lint / checklist / 脚本的约束，不占规则位。
 
 ## Promotion Rule
 

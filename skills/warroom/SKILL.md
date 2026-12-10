@@ -83,7 +83,7 @@ War Room 与执行委托均允许任意实际可调用模型，包括 Astra 和�
 
 ## 持久化与收益验证
 
-会商默认不改变代码、外部状态或任务阶段。若已有 Canon task，复用该页记录会商摘要和关键来源；需要后续交接时按 `<skills-root>/references/canon-task-resolution.md` 解析任务，不另造相同任务。只有改变后续工作的决定或未决项需要落盘，按 `<skills-root>/references/canon-output-contract.md` 记录；长报告留在原项目并由 Canon 引用。
+会商默认不改变代码、外部状态或任务阶段。若已有 Canon task，复用该页记录会商摘要和关键来源；需要后续交接时按 `~/.agents/repos/agent-skills/references/canon-task-resolution.md` 解析任务，不另造相同任务。只有改变后续工作的决定或未决项需要落盘，按 `~/.agents/repos/agent-skills/references/canon-output-contract.md` 记录；长报告留在原项目并由 Canon 引用。
 
 区分建议与用户批准，不把会商决议当成实施授权。结束后按全局规则发出最小 skill telemetry，禁止写入讨论正文。
 

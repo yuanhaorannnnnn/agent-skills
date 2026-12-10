@@ -14,7 +14,7 @@
 
 适用于普通对话和自动任务。恢复契约版本：`iab-owner-route-v2`（2026-11-12）。
 
-`Browser is not available: iab` 表示当前调用未发现内置浏览器，不能直接判断为权限拒绝或永久不可用。已观察到工具调用早于该对话的窗口归属绑定；2026-11-12 一例缺少绑定约197秒，窗口侧同步后后端仅用2毫秒就绪。时间经过本身不建立绑定；不能承诺固定等待即可修复。`Local browser access is unavailable for this chat`、站点拒绝和协议拒绝分别处理，不用本流程绕过。
+`Browser is not available: iab` 表示当前调用未发现内置浏览器，不能直接判断为权限拒绝或永久不可用；可能源于工具调用早于对话窗口归属绑定，单纯等待并不能保证建立绑定。`Local browser access is unavailable for this chat`、站点拒绝和协议拒绝分别处理，不用本流程绕过。
 
 1. 用当前官方浏览器入口检查 inventory；没有入口时记录工具缺失，不假称调用失败。缺少 iab 时继续原任务内独立内容准备，保存实际产物和防重状态。
 2. 已有待验收产物时，可用 `open_in_codex` 在**调用对话自身**打开已授权且仍存活的本地 HTTP 预览，再用同一官方浏览器入口有限复查一次。该调用是正式打开请求，不是保证成功的初始化接口；`queued` 可能一直等待对话在原窗口显示。不得借用别的对话身份或后台 socket，不能把 queued、别的对话成功或日志中的 ready 当本任务验收。
@@ -29,7 +29,7 @@ OMP 备用补充（`omp-browser-fallback-v1`，2026-11-13）：正式浏览器�
 
 先在该 automation 的本轮产物目录实际写入输入 JSON，并回读确认可解析，再调用 `--input`；不要只在命令中引用尚未创建的 `/tmp/*.json`。运行状态写入失败时，保存原业务错误与写入错误，修复本地输入后只补记同一 run 的真实状态；不得因此重复 API 请求、发送、消费进度或其他业务副作用。
 
-模型由任务或所属会话配置决定，直接执行任务业务，不进行运行前模型/provider检查，不因无法自证模型身份而中止。历史prompt、运行记忆中的模型前置条件已于2026-10-24取消；业务授权、来源校验、内容安全和投递防重仍按原任务执行。以实际run/thread ID为key使用run action，分别记录：
+模型由任务或所属会话配置决定，直接执行任务业务，不进行运行前模型/provider检查，不因无法自证模型身份而中止；业务授权、来源校验、内容安全和投递防重仍按原任务执行。以实际run/thread ID为key使用run action，分别记录：
 - business_status：running / completed / no_op / partial / blocked / failed。
 - notification_status：not_needed / pending / reported_in_chat / confirmed / unverified / failed。
 - 可选gate、artifact、updated_at；只存最小诊断，禁止凭据或无关业务正文。
@@ -68,7 +68,7 @@ X Likes的pending.json负责条目/part消费；issues负责邮件发送。每�
 
 ## 钉钉文档交付终点
 
-所有已授权的钉钉文档输出遵循 `~/.agents/repos/agent-skills/references/dingtalk-delivery-routing.md`：先按实际协作范围选择“我的文档”或“OASIS仿真产品开发”知识库，再在目标内查找合适目录和已有文档。不是固定放个人空间，也不限两个业务目录。明确私有的周报草稿与只读同步保持原约束；路由本身不授权新增发送、通知或历史批量迁移。保留原有防重、人工内容和链接，逐份核验目标受众与权限。
+所有已授权的钉钉文档输出统一遵循 `~/.agents/repos/agent-skills/references/dingtalk-delivery-routing.md`（按实际受众选终点并核验目录、权限与防重；私有周报草稿与只读同步维持原约束，不新增发送、通知或迁移授权）。
 
 ## 直接付费调用
 

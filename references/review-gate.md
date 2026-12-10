@@ -63,15 +63,11 @@ Record findings under `Standards` and `Spec`, then apply blocker policy to the c
 
 ## Reviewer Selection
 
-Use Codex review as the default gate.
+Prefer an independent reviewer over self-review whenever available in the current runtime:
 
-1. **Non-Codex runtimes** (Claude Code, Pi): use the runtime's `/codex` slash commands:
-   - `/codex:review` for normal code review.
-   - `/codex:adversarial-review` when the change touches shared contracts, build systems, status transitions, data formats, public APIs, external side effects, or production handoff.
-2. **Codex runtime**: use `/review` or code-review stance when slash review is available.
-3. **Fallback only**: if the runtime cannot invoke Codex review or the command fails, perform local adversarial review and record the fallback reason. Do not claim Codex reviewed the change.
-
-For Claude Code and Pi, review invocation evidence should look the same: a `/codex:review` or `/codex:adversarial-review` command plus the resulting Codex review output.
+1. **Codex runtime**: use `/review` (or adversarial review stance when the change touches shared contracts, build systems, status transitions, data formats, public APIs, external side effects, or production handoff).
+2. **Other runtimes (e.g., Antigravity / Gemini Neon, Pi, or multi-model harnesses)**: use an independent review subagent or available cross-model/Codex review command (`/codex:review` or `/codex:adversarial-review` where installed). Record the actual reviewer model and command.
+3. **Fallback only**: if no independent review tool or subagent is available, perform local adversarial review and explicitly record the fallback reason; never claim an independent or Codex review occurred.
 
 ## Blocker Rules
 

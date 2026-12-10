@@ -82,11 +82,11 @@ python3 <skill-dir>/scripts/extract_handoff.py --dir /project/a,/project/b,/proj
 ```
 
 
-### Cross-model handoff: Review + Passdown (DeepSeek/Gemini → GPT)
+### Cross-model handoff: Review + Passdown (weaker / unverified source)
 
-Triggered when the successor/target is a GPT model (Codex Terra/Sol/Luna, ChatGPT) and the former/source is DeepSeek or Gemini (DSH, `deepseek-v4-flash`, Gemini CLI, Antigravity proxy).
+Triggered when the source session came from a weaker/non-frontier model tier (e.g., `deepseek-v4-flash`, fast/legacy models) or when consequential cross-model claims (test passes, root causes, metrics) lack direct runtime evidence. Frontier-to-frontier handoffs (e.g., ChatGPT 6.2 Astra/Sol ↔ Gemini Neon) skip blanket re-auditing unless evidence is missing or contested.
 
-Never ingest unvetted DeepSeek/Gemini turns directly into the GPT successor context as ground truth. Run a read-only evidence review on the extracted turns, decisions, and artifacts *before* completing the handoff:
+Never ingest unvetted weaker-model turns directly as ground truth. Run a read-only evidence review on the extracted turns, decisions, and artifacts *before* completing the handoff:
 
 1. **Evidence & causality audit**: Separate verified runtime facts (test outputs, logs, media) from static code observations and unverified model conjectures. Reject treating static/steady-state correlation as dynamic root cause.
 2. **Metric & artifact sanity**: Verify that referenced file paths, media, and scripts exist on disk; check for silent metric bugs (e.g. invalid boundary fits, missing sensitivity baselines, or unhandled warmup frames).

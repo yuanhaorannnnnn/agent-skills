@@ -72,6 +72,13 @@ class SkillAbEvalTests(unittest.TestCase):
                 {"path": "result.txt", "equals": "wrong"},
             ])
             self.assertEqual([c["passed"] for c in checks], [True, True, False])
+            (root / "delivery.md").write_text("静态检查通过，Runtime 测试未执行")
+            flex = runner.check_artifacts(root, [
+                {"path": "delivery.md", "contains": "runtime", "case_insensitive": True},
+                {"path": "delivery.md", "contains_any": ["runtime", "运行时"], "case_insensitive": True},
+                {"path": "delivery.md", "contains_any": ["missing-a", "missing-b"]},
+            ])
+            self.assertEqual([c["passed"] for c in flex], [True, True, False])
             (root / "binary").write_bytes(b"\xff")
             bad = runner.check_artifacts(root, [{"path": "binary"}, {"path": "../escape"}])
             self.assertTrue(all(not c["passed"] for c in bad))

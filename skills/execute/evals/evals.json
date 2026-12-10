@@ -91,7 +91,8 @@
         },
         {
           "path": "delivery.md",
-          "contains": "runtime"
+          "contains_any": ["runtime", "运行时"],
+          "case_insensitive": true
         }
       ],
       "sandbox": "workspace-write"

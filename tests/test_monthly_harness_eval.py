@@ -242,6 +242,38 @@ class MonthlyEvalTests(unittest.TestCase):
             self.assertIn('Skill 使用遥测 — 2026-09', report)
             self.assertIn('| sanitize | 0 |', report)
 
+    def test_report_includes_baseline_vs_skill_cost_and_tok_per_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "manifest.json").write_text(json.dumps({"model": "gpt-6.2-sol"}))
+            report_data = {
+                'cases': [{
+                    'id': 1, 'prompt': 'task', 'expected_output': 'oracle',
+                    'baseline': {
+                        'returncode': 0, 'response': 'a', 'artifact_pass': True, 'artifact_checks': [],
+                        'elapsed_seconds': 10.5,
+                        'usage': {'input_tokens': 1000, 'cached_input_tokens': 600, 'output_tokens': 200},
+                    },
+                    'skill': {
+                        'returncode': 0, 'response': 'b', 'artifact_pass': True, 'artifact_checks': [],
+                        'elapsed_seconds': 15.0,
+                        'usage': {'input_tokens': 2000, 'cached_input_tokens': 1000, 'output_tokens': 400},
+                    },
+                }]
+            }
+            (directory / 'sanitize.json').write_text(json.dumps(report_data))
+            grading = {
+                'mapping': {'sanitize:1': {'A': 'baseline', 'B': 'skill'}},
+                'scores': {'cases': [{'id': 'sanitize:1',
+                                      'A': {'verdict': 'pass', 'reason': 'ok'},
+                                      'B': {'verdict': 'fail', 'reason': 'bad'}}]},
+            }
+            monthly.write_report(directory, grading)
+            text = (directory / 'report.md').read_text()
+            self.assertIn('## 效能与成本对照（Baseline vs Skill）', text)
+            self.assertIn('| sanitize | baseline | 1 / 0 / 0 | 1,000 | 400 | 200 | 10.5 | 1,200 |', text)
+            self.assertIn('| sanitize | skill | 0 / 1 / 0 | 2,000 | 1,000 | 400 | 15.0 | N/A |', text)
+
 
 
 if __name__ == '__main__':

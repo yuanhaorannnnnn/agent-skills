@@ -37,7 +37,7 @@ For historical summaries or conclusions, follow [Historical recall](../../refere
 
 For handoff, transfer the conversation and relationship map, not the implementation files. The goal is to understand what the user was doing, what decisions were made, what artifacts matter, and what the next step is. Topic mode instead selects only context relevant to the current task.
 
-When the handoff target (交接对象) is a GPT model and the source (被交接对象) is DeepSeek or Gemini, enforce `review + passdown`: perform a read-only audit on the pending handoff content and evidence before completing the handoff.
+When the handoff source is a weaker/non-frontier model (e.g., fast/flash/legacy tier) or carries high-risk/unverified runtime claims across models, enforce `review + passdown`: perform a read-only evidence audit on pending claims before acting on the handoff. Frontier-to-frontier handoffs (e.g., ChatGPT 6.2 Astra/Sol ↔ Gemini Neon) do not require blanket re-auditing unless evidence looks incomplete or consequential.
 
 ## Minimal entry
 
@@ -47,44 +47,7 @@ For same-directory handoff, run:
 python3 <skill-dir>/scripts/extract_handoff.py --focus "<topic>" --json
 ```
 
-For a focused search, `auto` combines keyword matches with up to three local
-semantic candidates. Keyword matches are scored on parsed user/assistant turns,
-not tool calls, tool outputs, or other raw JSONL fields. It ranks by query
-terms and their frequency within the permitted session scope; common terms
-cannot by themselves dominate a multi-term query. Multiple distinctive terms normally need one turn; adjacent user-to-assistant
-turns can also match when each contributes a different rare term. This narrow
-rule can still miss wording spread across more turns or join unrelated adjacent
-statements, so read both turns. A recognized four-line automation wrapper is
-excluded from candidate scoring and embeddings, but its full instruction is
-included in handoff turns so task restrictions remain visible. Its task name
-and ID remain in `automation_contexts`, and the ID can identify its actual
-assistant results; an ID-only match may represent a run without a result. Before
-acting on an automation handoff, if `instruction_status` is `truncated` or
-`omitted`, read the original session to recover the complete task restrictions.
-The
-local optional `jieba` package segments Chinese queries; if unavailable, a
-literal fallback is used and is reported in `keyword_status.tokenizer`. Inspect
-`semantic_status.matches` even when keyword results
-exist; for a plausible candidate, read its original session and verify relevance.
-The returned `ordinal` and character `offset` locate the matched passage within
-the parsed source turn; when using `--session` or `--file`, check the source
-passage directly if the handoff reports truncation. When
-`semantic_passage_truncated` is true, the token budget was too small for the
-whole matched passage and the original must be checked before drawing a conclusion. Semantic-only candidates do not enter a
-keyword-matched handoff automatically; when there are no keyword hits, extracted
-semantic candidates remain unverified. The model and private, disposable session index are local;
-no transcript text is stored in the index. Semantic scores are **not** proof of
-relevance: read the returned source turns and reject unrelated candidates. The
-JSON `semantic_status` reports fresh versus in-scope sessions and sampled long
-sessions; incomplete coverage means a miss cannot establish that no relevant
-conversation exists. Indexing advances incrementally on focused calls and may
-sample long sessions. A changed session is re-indexed; failure or a missing model
-falls back to the existing retrieval. Set `PASSDOWN_EMBEDDING_MODEL_PATH` to a
-local multilingual-e5-small model to override the default model location, and
-`PASSDOWN_SEMANTIC_STATE_DIR` to relocate the private index. Set
-`PASSDOWN_DISABLE_SEMANTIC=1` to restore the legacy automatic retriever, or use
-`--retriever keyword` for keyword-only search. `--retriever zvec` remains the
-legacy character-feature index, not the semantic model.
+`auto` combines keyword search with up to three local semantic candidates; semantic scores are leads, not proof — verify plausible candidates and any truncated passages (`semantic_passage_truncated` or `instruction_status: truncated|omitted`) against the source session before concluding. For scoring internals, tokenization, index coverage, and `PASSDOWN_*` / `--retriever` overrides, read [retrieval details](references/retrieval-details.md).
 
 Codex search excludes archived conversations by default. Add `--archived` to
 include both `~/.codex/sessions` and `~/.codex/archived_sessions` (not archive-only).
@@ -100,9 +63,8 @@ python3 <skill-dir>/scripts/extract_handoff.py --former codex --session <id> --j
 ```
 
 When the source directory/runtime/session is specified, for fresh-conversation
-rollover, for optional archival, or for DeepSeek/Gemini → GPT handoff, read
+rollover, for optional archival, or when `review + passdown` applies, read
 [mode routing and review contract](references/modes.md) before acting.
-The latter requires read-only Review + Passdown, not transcript extraction alone.
 Read [runtime quirks](references/runtime-quirks.md) only when discovery or parsing
 needs runtime-specific handling.
 
@@ -186,9 +148,9 @@ Relevant artifacts:
 
 Do not read or inline large artifacts unless needed for the immediate next step. Prefer an index first.
 
-### Step 4b: Review Gate for DeepSeek/Gemini source (Review + Passdown)
+### Step 4b: Review Gate (when `Review + Passdown` applies)
 
-When handing off from DeepSeek or Gemini to a GPT model, do not proceed directly from the extracted transcript to execution. Perform a read-only evidence audit:
+When handing off from a weaker/non-frontier model or when consequential runtime/metric claims lack direct evidence, do not proceed directly from the extracted transcript to execution. Perform a read-only evidence audit:
 
 - **Direct code/runtime evidence**: Check whether claimed test results or metrics actually exist on disk and were produced by verified runs (e.g. check logs, output images, exit codes).
 - **Hypothesis boundary**: Flag claims that were derived from LLM code reading rather than physical/dynamic runs (e.g. static configuration differences vs dynamic runtime causes).

@@ -5,325 +5,39 @@ description: "Inspect or control Herdr. In a Herdr-managed pane (HERDR_ENV=1), u
 
 # herdr — agent skill
 
-## Minimal entry
+## Runtime Routing
 
-First choose the runtime path below. For a basic status check, discover the workspace, tab, and pane IDs, then read the target pane. Read only the operation section needed for the user request; recipes and agent coordination are optional.
+Choose exactly one control path before doing anything:
 
-## runtime routing
+1. If `HERDR_ENV=1`, this is a Herdr-managed pane → use the local `herdr` CLI.
+2. Otherwise, if `mcp__herdr_control__*` tools are available → external ChatGPT client, use only the MCP Bridge.
+3. Otherwise, report that the Herdr Bridge is unavailable and stop.
 
-choose exactly one control path before doing anything:
+When `HERDR_ENV` is not `1`, never inspect or control Herdr through the local `herdr` CLI, shell commands, socket files, or an HTTP fallback.
 
-1. if `HERDR_ENV=1`, this is a Herdr-managed pane. use the `herdr` CLI instructions below.
-2. otherwise, if the `mcp__herdr_control__*` tools are available, this is an external ChatGPT client. use only the MCP Bridge instructions below.
-3. otherwise, report that the Herdr Bridge is unavailable and stop.
+### External ChatGPT Clients: MCP Bridge
 
-when `HERDR_ENV` is not `1`, never inspect or control Herdr through the local `herdr` CLI, shell commands, socket files, or an HTTP fallback. ChatGPT Web, Mobile, and Desktop must always use the MCP Bridge.
+Use only tools actually exposed in the current tool list:
 
-### external ChatGPT clients: MCP Bridge
-
-use only the capabilities actually exposed in the current tool list:
-
-- `mcp__herdr_control__list_agents` — list current agents and status.
-- `mcp__herdr_control__list_panes` — list current panes and obtain fresh pane ids.
+- `mcp__herdr_control__list_agents` / `list_panes` — list agents/panes and fetch fresh pane IDs.
 - `mcp__herdr_control__read_pane` — read an existing pane.
-- `mcp__herdr_control__prompt_agent` — prompt an existing agent when the user authorized that write action.
-- `mcp__herdr_control__pane_send_text`, `pane_send_keys`, `pane_run` — type, key, or run a user-authorized command in an existing pane.
-- `mcp__herdr_control__pane_wait_output`, `pane_split`, `pane_close` — wait for output or manage a pane; closing requires explicit authorization for the exact pane.
+- `mcp__herdr_control__prompt_agent` — prompt an existing agent (requires user authorization for writes).
+- `mcp__herdr_control__pane_send_text`, `pane_send_keys`, `pane_run` — user-authorized input/commands in an existing pane.
+- `mcp__herdr_control__pane_wait_output`, `pane_split`, `pane_close` — wait or manage panes; closing requires explicit authorization for the exact pane.
 
-pane ids are ephemeral. call `list_agents` or `list_panes` immediately before every pane operation; never reuse an id from an earlier turn. for writes, verify the selected pane still belongs to the intended target and report the resulting state.
+Pane IDs are ephemeral: call `list_agents` or `list_panes` immediately before every pane operation and never reuse an ID from an earlier turn. For writes, verify the pane still belongs to the intended target and report the resulting state. If a requested operation is not exposed by the Bridge, report the missing capability and stop without falling back to the CLI.
 
-if the requested operation is not exposed by the Bridge, say which capability is missing and stop. do not fall back to `herdr` CLI. in particular, do not imply that workspace, tab, split, run, close, or wait operations exist unless matching MCP tools are present.
+### Herdr-Managed Panes: Local CLI (`HERDR_ENV=1`)
 
-### Herdr-managed panes: local CLI
+Herdr organizes terminal sessions into **workspaces** (`1`, `2`), **tabs** (`1:1`, `1:2`), and **panes** (`1-1`, `1-2`). Public `agent_status` values: `idle`, `working`, `blocked`, `done` (finished, unread), `unknown`.
 
-you are running inside herdr, a terminal-native agent multiplexer. herdr gives you workspaces, tabs, and panes — each pane is a real terminal with its own shell, agent, server, or log stream — and you can control all of it from the cli.
+IDs compact when workspaces/tabs/panes close — never treat them as durable; re-read from `list` or create/split responses before acting.
 
-this means you can:
-
-- see what other panes and agents are doing
-- create tabs for separate subcontexts inside one workspace
-- split panes and run commands in them
-- start servers, watch logs, and run tests in sibling panes
-- wait for specific output before continuing
-- wait for another agent to finish
-- spawn more agent instances
-
-the `herdr` binary is available in your PATH. its workspace, tab, pane, and wait commands talk to the running herdr instance over a local unix socket.
-
-if you need the raw protocol or full api reference, read the [socket api docs](https://herdr.dev/docs/socket-api/).
-
-## concepts
-
-**workspaces** are project contexts. each workspace has one or more tabs. unless manually renamed, a workspace's label follows the first tab's root pane — usually the repo name, otherwise the root pane's current folder name.
-
-**tabs** are subcontexts inside a workspace. each tab has one or more panes.
-
-**panes** are terminal splits inside a tab. each pane runs its own process — a shell, an agent, a server, anything.
-
-**agent status** is detected automatically by herdr. the api exposes one public field for it:
-
-- `agent_status` — `idle`, `working`, `blocked`, `done`, `unknown`
-
-`done` means the agent finished, but you have not looked at that finished pane yet.
-
-plain shells still exist as panes, but herdr's sidebar agent section intentionally focuses on detected agents rather than listing every shell.
-
-**ids** — workspace ids look like `1`, `2`. tab ids look like `1:1`, `1:2`, `2:1`. pane ids look like `1-1`, `1-2`, `2-1`. these are compact public ids for the current live session.
-
-important: ids can compact when tabs, panes, or workspaces are closed. do not treat them as durable ids. re-read ids from `workspace list`, `tab list`, `pane list`, or create/split responses when you need a current id. do not guess that an older `1-3` is still the same pane later.
-
-## discover yourself
-
-see what panes exist and which one is focused:
+Quick discovery:
 
 ```bash
 herdr pane list
-```
-
-the focused pane is yours. other panes are your neighbors.
-
-list workspaces:
-
-```bash
 herdr workspace list
 ```
 
-## tab management
-
-list tabs in the current workspace:
-
-```bash
-herdr tab list --workspace 1
-```
-
-create a new tab:
-
-```bash
-herdr tab create --workspace 1
-```
-
-without `--label`, the new tab keeps the default numbered tab name.
-
-create and name it in one step:
-
-```bash
-herdr tab create --workspace 1 --label "logs"
-```
-
-rename it:
-
-```bash
-herdr tab rename 1:2 "logs"
-```
-
-focus it:
-
-```bash
-herdr tab focus 1:2
-```
-
-close it:
-
-```bash
-herdr tab close 1:2
-```
-
-## read another pane
-
-see what is on another pane's screen:
-
-```bash
-herdr pane read 1-1 --source recent --lines 50
-```
-
-- `--source visible` = current viewport
-- `--source recent` = recent scrollback as rendered in the pane
-- `--source recent-unwrapped` = recent terminal text with soft wraps joined back together
-
-## split a pane and run a command
-
-split your pane to the right and keep focus on your current pane:
-
-```bash
-herdr pane split 1-2 --direction right --no-focus
-```
-
-that prints json with the new pane nested at `result.pane.pane_id`. parse that value, then run a command in that pane:
-
-```bash
-NEW_PANE=$(herdr pane split 1-2 --direction right --no-focus | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"]["pane"]["pane_id"])')
-herdr pane run "$NEW_PANE" "npm run dev"
-```
-
-split downward instead:
-
-```bash
-herdr pane split 1-2 --direction down --no-focus
-```
-
-## wait for output
-
-block until specific text appears in a pane. useful for waiting on servers, builds, and tests.
-
-for `--source recent`, matching uses unwrapped recent terminal text, so pane width and soft wrapping do not break matches. `pane read --source recent` still shows the pane as rendered. if you want to inspect the same transcript that the waiter matches, use `pane read --source recent-unwrapped`.
-
-```bash
-herdr pane wait-output 1-3 --match "ready on port 3000" --timeout 30000
-```
-
-with regex:
-
-```bash
-herdr pane wait-output 1-3 --match "server.*ready" --regex --timeout 30000
-```
-
-if it times out, exit code is `1`.
-
-## wait for an agent status
-
-block until another agent reaches a specific status:
-
-```bash
-herdr agent wait 1-1 --until done --timeout 60000
-```
-
-use this when you want the same `done` / `idle` distinction the UI shows.
-
-## send text or keys to a pane
-
-send text without pressing Enter:
-
-```bash
-herdr pane send-text 1-1 "hello from claude"
-```
-
-press Enter or other keys:
-
-```bash
-herdr pane send-keys 1-1 Enter
-```
-
-`pane run` sends the text and then a real `Enter` key in one request:
-
-```bash
-herdr pane run 1-1 "echo hello"
-```
-
-## workspace management
-
-create a new workspace:
-
-```bash
-herdr workspace create --cwd /path/to/project
-```
-
-without `--label`, the new workspace keeps the default cwd-based name.
-
-create and name one in one step:
-
-```bash
-herdr workspace create --cwd /path/to/project --label "api server"
-```
-
-create one without focusing it:
-
-```bash
-herdr workspace create --no-focus
-```
-
-focus a workspace:
-
-```bash
-herdr workspace focus 2
-```
-
-rename:
-
-```bash
-herdr workspace rename 1 "api server"
-```
-
-close:
-
-```bash
-herdr workspace close 2
-```
-
-## close a pane
-
-```bash
-herdr pane close 1-3
-```
-
-## recipes
-
-### run a server and wait until it is ready
-
-```bash
-NEW_PANE=$(herdr pane split 1-2 --direction right --no-focus | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"]["pane"]["pane_id"])')
-herdr pane run "$NEW_PANE" "npm run dev"
-herdr pane wait-output "$NEW_PANE" --match "ready" --timeout 30000
-herdr pane read "$NEW_PANE" --source recent --lines 20
-```
-
-### run tests in a separate pane and inspect the result
-
-```bash
-herdr pane split 1-2 --direction down --no-focus
-herdr pane run 1-3 "cargo test"
-herdr pane wait-output 1-3 --match "test result" --timeout 60000
-herdr pane read 1-3 --source recent --lines 30
-```
-
-### check what another agent is working on
-
-```bash
-herdr pane list
-herdr pane read 1-1 --source recent --lines 80
-```
-
-### watch another pane robustly
-
-use this pattern when you need to coordinate with a sibling pane:
-
-```bash
-# inspect what is already there
-herdr pane read 1-3 --source recent --lines 40
-
-# wait only for the next output you expect
-herdr pane wait-output 1-3 --match "ready" --timeout 30000
-
-# if you need to inspect the same transcript the waiter matched,
-# read the unwrapped recent text directly
-herdr pane read 1-3 --source recent-unwrapped --lines 40
-```
-
-### spawn a new agent and give it a task
-
-```bash
-herdr pane split 1-2 --direction right --no-focus
-herdr pane run 1-3 "claude"
-herdr pane wait-output 1-3 --match ">" --timeout 15000
-herdr pane run 1-3 "review the test coverage in src/api/"
-```
-
-### coordinate with another agent
-
-```bash
-herdr agent wait 1-1 --until done --timeout 120000
-herdr pane read 1-1 --source recent --lines 100
-```
-
-## notes
-
-- `workspace list`, `workspace create`, `tab list`, `tab create`, `tab get`, `tab focus`, `tab rename`, `tab close`, `pane list`, `pane get`, `pane split`, `pane wait-output`, and `agent wait` print json on success.
-- `pane read` prints text, not json.
-- `pane read --format ansi` or `pane read --ansi` returns a rendered ANSI snapshot for TUI feedback loops.
-- `pane read --source recent-unwrapped` is useful when you want to inspect the same unwrapped transcript that `pane wait-output --source recent` matches against.
-- `pane send-text`, `pane send-keys`, and `pane run` print nothing on success.
-- parse ids from `workspace create`, `tab create`, and `pane split` responses when you need new ids. `workspace create` returns `result.workspace`, `result.tab`, and `result.root_pane`. `tab create` returns `result.tab` and `result.root_pane`. for `pane split`, the new pane id is at `result.pane.pane_id`.
-- use `pane read` for current output that already exists. use `pane wait-output` for future output you expect next.
-- `--no-focus` on split, tab create, and workspace create keeps your current terminal context focused.
-- without `--label`, workspace create keeps cwd-based naming and tab create keeps numbered naming.
-- `--label` on tab create and workspace create applies the custom name immediately.
-- if you are running inside herdr, the `HERDR_ENV` environment variable is set to `1`.
+For full workspace/tab/pane/wait commands, recipes, and JSON output notes, read [CLI reference](references/cli-reference.md).

@@ -241,6 +241,60 @@ def grade(directory: Path) -> dict:
     return grading
 
 
+def arm_cost_rows(directory: Path, grading: dict) -> list[str]:
+    verdicts = {}
+    if grading.get("scores") and grading.get("mapping"):
+        for row in grading["scores"].get("cases", []):
+            cid = row["id"]
+            arm_map = grading["mapping"].get(cid, {})
+            for label, arm in arm_map.items():
+                verdicts[(cid, arm)] = row[label]["verdict"]
+    rows = []
+    for skill in SKILLS:
+        p = directory / f"{skill}.json"
+        if not p.exists():
+            continue
+        cases = json.loads(p.read_text()).get("cases", [])
+        for arm in ("baseline", "skill"):
+            passed = failed = uncertain = inp = uncached = out = 0
+            elapsed = 0.0
+            has_usage = False
+            for case in cases:
+                verdict = verdicts.get((f"{skill}:{case['id']}", arm))
+                passed += verdict == "pass"
+                failed += verdict == "fail"
+                uncertain += verdict == "uncertain"
+                data = case.get(arm, {})
+                elapsed += data.get("elapsed_seconds") or 0.0
+                usage = data.get("usage")
+                if isinstance(usage, dict):
+                    has_usage = True
+                    ti = usage.get("input_tokens") or 0
+                    ci = usage.get("cached_input_tokens") or 0
+                    to = usage.get("output_tokens") or 0
+                    inp += ti
+                    uncached += max(0, ti - ci)
+                    out += to
+            score_col = f"{passed} / {failed} / {uncertain}" if verdicts else "N/A"
+            if has_usage:
+                tpp = f"{(inp + out) // passed:,}" if passed else "N/A"
+                rows.append(
+                    f"| {skill} | {arm} | {score_col} | {inp:,} | {uncached:,} | {out:,} | {elapsed:.1f} | {tpp} |"
+                )
+            else:
+                rows.append(f"| {skill} | {arm} | {score_col} | N/A | N/A | N/A | {elapsed:.1f} | N/A |")
+    if not rows:
+        return []
+    return [
+        "",
+        "## 效能与成本对照（Baseline vs Skill）",
+        "",
+        "| Skill | Arm | Pass/Fail/Unc | Input | Uncached | Output | 耗时(s) | Tok/Pass |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+        *rows,
+    ]
+
+
 def write_report(directory: Path, grading: dict) -> None:
     model = model_for_run(directory)
     lines = [f"# Harness 月度评测 — {directory.name}", "", f"模型：{model}；medium effort。", "",
@@ -255,6 +309,7 @@ def write_report(directory: Path, grading: dict) -> None:
         checks = [a for a in arms if a["artifact_pass"] is not None]
         lines.append(f"| {skill} | {len(cases)} | {sum(a['returncode']==0 for a in arms)}/{len(arms)} | "
                      f"{sum(a['artifact_pass'] for a in checks)}/{len(checks)} |")
+    lines += arm_cost_rows(directory, grading)
     lines += ["", "## 行为盲评", ""]
     if grading["scores"]:
         for row in grading["scores"]["cases"]:
