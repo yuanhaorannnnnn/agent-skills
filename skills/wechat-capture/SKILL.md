@@ -1,31 +1,22 @@
 ---
 name: wechat-capture
-description: Capture public WeChat Official Account articles or albums with text and images, and discover an account's other public articles from public surfaces, into a caller-selected local directory. Use for batch local archiving or downstream use outside Wiki; Wiki ingestion remains owned by acquisition.
+description: |
+  将微信公众号公开文章或专辑的图文采集到指定本地目录，也可查找该账号的其他公开文章。Wiki 摄入由 acquisition 负责。
 ---
 
-# WeChat capture
+# 微信公众号图文采集
 
-Capture public articles, or a bounded selection of a public album, without generating Wiki queries. Confirm the output directory and batch size from the request or calling workflow; do not assume a Wiki or website destination. Do not publish or upload the result unless separately authorized.
+按用户或调用方指定的目录和数量采集。使用已有 `wechat-article-to-markdown` 和 Camoufox。
 
 ```bash
 python3 <skill-dir>/scripts/capture.py 'ARTICLE_URL' --output OUTPUT_DIR
 python3 <skill-dir>/scripts/capture.py 'ALBUM_URL' --output OUTPUT_DIR --limit N --order latest
 ```
 
-The existing `wechat-article-to-markdown` and Camoufox installation is required. A capture has `article.md`, `images/` when present, and `manifest.json` recording source, metadata, image counts and missing references. Existing destinations are never overwritten. Album discovery must establish the declared count before selecting articles. Report each error or partial image capture, and retain successful results; do not claim a complete batch when any article failed.
+- 专辑先确认声明的总篇数再选取。查找同账号其他文章先读[公开文章发现](references/account-discovery.md)，按规范化标题或 `mid` 去重，保留各来源和数量。公开渠道发现量不代表账号全部历史。
+- 只访问允许读取的内容。未经明确授权不查浏览历史、Cookie 或登录会话，不绕过验证。
+- 每篇保留 `article.md`、图片目录 `images/`（有图时）和 `manifest.json`，不覆盖已有目录。报告成功、失败、部分缺图和受阻项。仅本地交付，不自动摄入 Wiki、上传或发布。
 
-`image_status: checked` means extractor-reported image counts and Markdown references were checked for nonempty files; it does not establish image decoding or that the extractor detected all original content. Body and embedded media completeness remain unverified. Inspect actual output and compare with the source when the task requires faithful reproduction. Video, audio, dynamic widgets and original page styling are not guaranteed. Respect source access restrictions; do not use accounts or cookies to bypass them.
+`image_status: checked` 只核对提取器计数与 Markdown 引用文件非空。要求还原原文时须对照原页面检查正文、图片和嵌入媒体。
 
-For Wiki ingestion use acquisition's identity, source and query contracts; do not put captures in Wiki or on a homepage merely because a capture succeeded. Existing acquisition fallback remains available and unchanged.
-
-## Account discovery
-
-When the request is to find an account's other articles, read `references/account-discovery.md` before collecting URLs. Discovery is a separate, best-effort step that uses public surfaces: custom homepage pages, album pages, Sogou WeChat search, and web search. It is not the account's complete history.
-
-Keep the source of every discovered item, dedupe by normalized title or `mid`, and report per-source counts, captured items, and blocked items. Say "discovered", not "all". Do not inspect browser history, cookies, or a logged-in session unless the caller explicitly authorizes it; do not bypass verification pages.
-
-## Proxy parsing before capture
-
-If the installed Python runtime raises `httpx.InvalidURL: Invalid port: ':1]'` before making a request, check for an exact `[::1]` entry in `NO_PROXY` or `no_proxy`. For this compatibility case, normalize that entry to `::1` in the capture subprocess environment only; preserve all other entries and proxy settings. This retains the IPv6 loopback proxy exemption instead of deleting it. Do not change the system environment or use this correction to retry a page explicitly denied by a tool or site policy.
-
-Validate client initialization without a network request first. This correction does not resolve Camoufox/native-process crashes, incomplete album discovery, or verification pages; keep those failures separate and retain their evidence.
+若请求发出前出现 `httpx.InvalidURL: Invalid port: ':1]'`，仅在采集子进程把 `NO_PROXY` 或 `no_proxy` 中独立的 `[::1]` 改为 `::1`，保留其他设置，先离线验证初始化。

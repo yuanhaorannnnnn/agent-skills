@@ -41,14 +41,11 @@ Archive模式的精选视觉参考，随Breach一起保存。修改封套先看�
 - [方氏人物并置页](cold-war-1994-triad-fong.jpg) — 抽样帧 26
 - [年份标题页](cold-war-1994-year.jpg) — 抽样帧 29
 
-## 使用边界与维护
+## 来源与维护
 
-- 用户明确认可苏联封套的补贴签与长期调阅层次；当前正文用白/灰白纸。外观偏好不能升级为档案事实。
-- 先看相关原图，再对照 [archive-DESIGN.md](../../assets/archive-DESIGN.md) 修改 [archive.html](../../assets/archive.html)。样图仅作为参照，不直接混入业务材料。
-- 三张`user-*`是用户提供的原图，最初发布来源未独立核实；CIA两页是原PDF渲染，其余图保留下载原字节。
-- 出处URL、用途、SHA256、PDF页码与派生关系统一见 [sources.json](sources.json)。来源图片不代表授予再利用许可。
-- 更换参考时同步来源清单、设计规范的对应依据，验证本地文件/hash和相对链接。修改模板才需重新做视觉验收。
-- 完整PDF、候选资料与调研过程由原Wiki调研目录保留，位置可从Canon的`breach-archive`任务追溯；它们不是skill运行或修改模板的必需依赖。精选图通过复制归入，原始调研文件没有删除。
+按 [sources.json](sources.json) 核对 URL、SHA-256、PDF 页码与派生关系。`user-*` 来自用户，最初发布来源未独立核实。影片抽帧、扫描件和实物照片仅作视觉参考。完整调研从 Canon 的 `breach-archive` 任务追溯。
+
+换样图时同步来源清单和[视觉规范](../../assets/archive-DESIGN.md)，复核文件、hash 和链接。修改[模板](../../assets/archive.html)后对照实际渲染。
 
 ## CIA Reading Room 原件参考 — 2026-10-22
 

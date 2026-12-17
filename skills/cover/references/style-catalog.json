@@ -321,6 +321,76 @@
       "dimension": "subject",
       "description": "熟悉物件、雕像等以不寻常的关系并置",
       "required_level": "frames"
+    },
+    "mathematical-asymmetric-grid": {
+      "dimension": "composition",
+      "description": "以严密数学模数和不对称栏宽组织标题、正文与图版，依靠对齐而非卡片框建立秩序",
+      "required_level": "frames"
+    },
+    "objective-grotesque-hierarchy": {
+      "dimension": "typography",
+      "description": "以无衬线黑体字号级差、左齐右不齐与克制字重主导阅读秩序，摒弃装饰性字体",
+      "required_level": "frames"
+    },
+    "diagonal-agitation-axis": {
+      "dimension": "composition",
+      "description": "以斜轴张力、切角块面与强对比方向线驱动视觉动势",
+      "required_level": "frames"
+    },
+    "restricted-poster-triad": {
+      "dimension": "color",
+      "description": "将主色严格收束在黑、红、米白/赭黄等两到三种高反差平涂色域内",
+      "required_level": "frames"
+    },
+    "modular-matrix-system": {
+      "dimension": "space",
+      "description": "以等距单元格、网格矩阵与系统化表格骨架组织全页信息（如日历、目录、日程）",
+      "required_level": "frames"
+    },
+    "engineered-modular-type": {
+      "dimension": "typography",
+      "description": "采用高度几何化、等宽感或模数化构型的展示字形与精密数字对齐",
+      "required_level": "frames"
+    },
+    "cjk-editorial-measure": {
+      "dimension": "typography",
+      "description": "围绕汉字字面密度、32-42字行长、宋黑体语气对照与边栏批注建立书卷阅读节奏",
+      "required_level": "frames"
+    },
+    "book-margin-architecture": {
+      "dimension": "space",
+      "description": "通过天地留白、切口边栏、卷次索引与页眉页脚比例建立书籍式空间结构",
+      "required_level": "frames"
+    },
+    "evidence-first-broadsheet": {
+      "dimension": "composition",
+      "description": "将图表、实测摘要、来源注记与短评紧邻排布，弱化装饰性首屏而直入证据链",
+      "required_level": "frames"
+    },
+    "semantic-data-restraint": {
+      "dimension": "color",
+      "description": "页面底色与结构保持中性克制，仅将有限高辨识色留给数据编码与状态含义",
+      "required_level": "frames"
+    },
+    "radical-negative-space-ma": {
+      "dimension": "space",
+      "description": "以大面积克制留白（间）承托单一强几何色块或对象，拒绝填满画面",
+      "required_level": "frames"
+    },
+    "tactile-graphic-economy": {
+      "dimension": "material",
+      "description": "通过少量高纯度色面、纸张/油墨实体质感与克制笔触形成直接张力",
+      "required_level": "frames"
+    },
+    "tabular-spec-registration": {
+      "dimension": "composition",
+      "description": "以技术规范书式的字段登记栏、等宽编号、参数表与功能分区组织信息",
+      "required_level": "frames"
+    },
+    "instrument-clarity-surface": {
+      "dimension": "surface",
+      "description": "平直、低装饰、高对比的工业仪表与说明书表面语言，无拟物光晕或科幻 HUD 装饰",
+      "required_level": "frames"
     }
   },
   "styles": [
@@ -352,7 +422,7 @@
         {
           "title": "Purism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/purism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/purism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/purism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -387,7 +457,7 @@
         {
           "title": "Neue Sachlichkeit | Tate",
           "url": "https://www.tate.org.uk/art/art-terms/n/neue-sachlichkeit",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/new-objectivity.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/new-objectivity.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -421,7 +491,7 @@
         {
           "title": "Precisionism - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/precisionism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/precisionism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/precisionism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -454,7 +524,7 @@
         {
           "title": "Cubism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/c/cubism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/cubism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/cubism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -487,7 +557,7 @@
         {
           "title": "An introduction to the Aesthetic Movement - London - V&A",
           "url": "https://www.vam.ac.uk/articles/an-introduction-to-the-aesthetic-movement?srsltid=AYCX9vIeyCkTYLl0dLHhlmsWADiHgY4Tz37uw7n3YuZ1btFhrZkXEuC4",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/aestheticism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/aestheticism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -522,7 +592,7 @@
         {
           "title": "Moses Striking the Rock by Joachim Anthonisz Wtewael",
           "url": "https://www.nga.gov/artworks/53142-moses-striking-rock",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/mannerism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/mannerism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -555,7 +625,7 @@
         {
           "title": "Futurism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/f/futurism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/futurism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/futurism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -588,7 +658,7 @@
         {
           "title": "Vorticism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/v/vorticism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/vorticism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/vorticism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -621,7 +691,7 @@
         {
           "title": "Expressionism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/e/expressionism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/german-expressionism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/german-expressionism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -654,7 +724,7 @@
         {
           "title": "Symbolism - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/symbolism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/symbolism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/symbolism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -687,12 +757,12 @@
         {
           "title": "Social realism | Tate",
           "url": "https://www.tate.org.uk/art/art-terms/s/social-realism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/social-realism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/social-realism.md"
         },
         {
           "title": "Socialist realism — Tate (distinction)",
           "url": "https://www.tate.org.uk/art/art-terms/s/socialist-realism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/socialist-realism-distinction.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/socialist-realism-distinction.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -725,7 +795,7 @@
         {
           "title": "Georges Seurat (1859–1891) and Neo-Impressionism",
           "url": "https://www.metmuseum.org/essays/georges-seurat-1859-1891-and-neo-impressionism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/neo-impressionism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/neo-impressionism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -759,7 +829,7 @@
         {
           "title": "Thomas Hart Benton | Whitney Museum of American Art",
           "url": "https://whitney.org/artists/101",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/american-regionalism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/american-regionalism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -792,7 +862,7 @@
         {
           "title": "Nineteenth-Century French Realism - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/nineteenth-century-french-realism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/realism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/realism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -825,7 +895,7 @@
         {
           "title": "Photorealism - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/p/photorealism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/photorealism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/photorealism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -858,7 +928,7 @@
         {
           "title": "Art Nouveau – Explore the Collections - V&A",
           "url": "https://www.vam.ac.uk/collections/art-nouveau?srsltid=AYCX9vIax-vw37Yj7i4mId5-YjSIW2jGOo7ErqW_Slf7gMH16NW63pGm",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/art-nouveau.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/art-nouveau.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -891,12 +961,12 @@
         {
           "title": "Wiener Secession: Association",
           "url": "https://secession.at/en/kuenstlerinnenvereinigung",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/vienna-secession.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/vienna-secession.md"
         },
         {
           "title": "Beethovenfries — Secession",
           "url": "https://secession.at/beethovenfries",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/vienna-beethoven-frieze.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/vienna-beethoven-frieze.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -930,7 +1000,7 @@
         {
           "title": "Arts and Crafts: an introduction - V&A",
           "url": "https://www.vam.ac.uk/articles/arts-and-crafts-an-introduction?srsltid=AYCX9vJUVuJIdZHXyBY0wyvCjEcLGkvIpxkyyolqaIYIkjRVf1preScB",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/arts-and-crafts.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/arts-and-crafts.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -963,7 +1033,7 @@
         {
           "title": "International Gothic | Glossary | National Gallery, London",
           "url": "https://www.nationalgallery.org.uk/paintings/glossary/international-gothic",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/international-gothic.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/international-gothic.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -996,7 +1066,7 @@
         {
           "title": "[PDF] The Inquiring Eye: European Renaissance Art — Part One",
           "url": "https://www.nga.gov/sites/default/files/migrate_images/content/dam/ngaweb/education/learning-resources/teaching-packets/pdfs/european-renaissance-art-tp1.pdf",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/high-renaissance.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/high-renaissance.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1029,7 +1099,7 @@
         {
           "title": "Impressionism: Art and Modernity - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/impressionism-art-and-modernity",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/impressionism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/impressionism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1062,7 +1132,7 @@
         {
           "title": "Post-Impressionism - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/post-impressionism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/post-impressionism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/post-impressionism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1097,7 +1167,7 @@
         {
           "title": "Pre-Raphaelite | Tate",
           "url": "https://www.tate.org.uk/art/art-terms/p/pre-raphaelite",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/pre-raphaelitism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/pre-raphaelitism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1130,7 +1200,7 @@
         {
           "title": "Fauvism - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/fauvism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/fauvism.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/fauvism.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1163,7 +1233,7 @@
         {
           "title": "The Nabis and Decorative Painting - The Metropolitan Museum of Art",
           "url": "https://www.metmuseum.org/essays/the-nabis-and-decorative-painting",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/nabis.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/nabis.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1196,7 +1266,7 @@
         {
           "title": "The Harlem Renaissance and Transatlantic Modernism",
           "url": "https://www.metmuseum.org/exhibitions/the-harlem-renaissance-and-transatlantic-modernism",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/harlem-renaissance.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/harlem-renaissance.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1229,7 +1299,7 @@
         {
           "title": "Scottish Colourists | National Galleries of Scotland",
           "url": "https://www.nationalgalleries.org/art-and-artists/glossary-terms/scottish-colourists",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/scottish-colourists.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/scottish-colourists.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1262,7 +1332,7 @@
         {
           "title": "Camden Town Group | Tate",
           "url": "https://www.tate.org.uk/art/art-terms/c/camden-town-group",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/camden-town-group.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/camden-town-group.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
@@ -1297,10 +1367,237 @@
         {
           "title": "Metaphysical Art - Tate",
           "url": "https://www.tate.org.uk/art/art-terms/m/metaphysical-art",
-          "archive": "/media/$USER/2T/files/wiki/raw/collections/20261026-art-style-definitions/metaphysical-painting.md"
+          "archive": "~/.agents/wiki/raw/collections/20261026-art-style-definitions/metaphysical-painting.md"
         }
       ],
       "definition_status": "institution-text-grounded; production treatments proposed"
+    },
+    {
+      "id": "swiss-international",
+      "aliases": [
+        "瑞士国际主义",
+        "瑞士平面",
+        "Swiss Style",
+        "International Typographic Style",
+        "Müller-Brockmann"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "mathematical-asymmetric-grid",
+        "objective-grotesque-hierarchy"
+      ],
+      "thesis": "以数学网格、不对称栏序与客观无衬线层级建立清晰、直接的信息架构。",
+      "distinguish": "区别于普通 SaaS 白底卡片：不依赖阴影和圆角容器，而是靠精确模数对齐、强字号落差和客观图版比例说话。",
+      "auto_match": true,
+      "refinement": "选定具体网格栏数（如 4/6/12 栏或左窄右宽不对称栏）与单一主信号色，避免滑回均分卡片。",
+      "media": {
+        "page": "采用不对称模数网格、左齐右不齐黑体层级、直角无阴影分区与单信号色；中文正文严格控制 32–42 字行长。",
+        "image": "以清晰几何网格裁剪实景图或图解，配合强反差无衬线标字与明确负空间。",
+        "video": "以干脆的硬切、按网格轴线滑入/对齐的字块与克制停顿解释结构，避免弹性缓动。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "International Typographic Style — Britannica / Müller-Brockmann Grid Systems",
+          "url": "https://www.britannica.com/art/International-Typographic-Style"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "constructivist-poster",
+      "aliases": [
+        "构成主义平面",
+        "构成主义",
+        "Constructivism",
+        "Rodchenko",
+        "El Lissitzky"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "diagonal-agitation-axis",
+        "restricted-poster-triad"
+      ],
+      "thesis": "以强对比有限色域、几何切分与斜向/强轴张力组织观点鲜明的海报式或宣言式叙事。",
+      "distinguish": "区别于纯几何抽象（纯粹主义/精确主义）：构成主义以明确信息传达、粗重字块与功能性切分服务论点，而非静物秩序。",
+      "auto_match": true,
+      "refinement": "将斜轴与强色块集中在开篇主张或分节转折处，正文表格与证据区仍保持水平可读。",
+      "media": {
+        "page": "黑/红/米白（或深炭/朱红/赭黄）两到三色平涂，强字号跃迁与实体色带切分章节，证据表格回归平直高对比。",
+        "image": "结合硬边几何色块、高对比剪影/拼贴摄影与定向引导线，表达冲突或对比关系。",
+        "video": "以果断的切面推进、节奏鲜明的字块敲击和明确停顿建立动能。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "Constructivism — Tate Art Terms",
+          "url": "https://www.tate.org.uk/art/art-terms/c/constructivism"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "dutch-functionalism",
+      "aliases": [
+        "荷兰功能主义",
+        "荷兰现代主义",
+        "Dutch Modernism",
+        "Wim Crouwel",
+        "Total Design"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "modular-matrix-system",
+        "engineered-modular-type"
+      ],
+      "thesis": "以精密网格矩阵、系统化索引与工程感字体编排承载高密度目录、时间表与多维对比。",
+      "distinguish": "区别于瑞士国际主义的自由不对称张力：荷兰功能主义更强调显性单元格矩阵、等宽感数字索引与工程系统一致性。",
+      "auto_match": true,
+      "refinement": "明确矩阵的行列语义与等宽数字对齐，避免把空单元画成装饰性线框。",
+      "media": {
+        "page": "采用显性网格单元格、等宽数字索引、克制双色/单色信号点与高度一致的组件模数，适合索引页、控制台与对比矩阵。",
+        "image": "以模数网格和重复几何单元组织信息图形，保持精密边缘。",
+        "video": "按网格步进切换状态与字段，强调系统节拍与精确对应。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "Wim Crouwel — Stedelijk Museum Amsterdam",
+          "url": "https://www.stedelijk.nl/en/exhibitions/wim-crouwel-a-graphic-odyssey"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "east-asian-book-architecture",
+      "aliases": [
+        "东亚书籍建筑学",
+        "书籍设计",
+        "杉浦康平",
+        "吕敬人",
+        "读库",
+        "East Asian Book Design"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "cjk-editorial-measure",
+        "book-margin-architecture"
+      ],
+      "thesis": "围绕汉字字面节奏、留白比例、边栏批注与宋黑体语气分工构建耐读的中文长文与专题出版物。",
+      "distinguish": "区别于西式英文杂志模板：不用英文大写眉题充当结构，而是用中文卷次、边栏注记、宋黑字形对比与舒适中文行长建立书卷秩序。",
+      "auto_match": true,
+      "refinement": "先选定具体出版物气质（严肃学术、随笔小开本或深度专题），并落实离线可用中文字体栈与 32–42 字行长。",
+      "media": {
+        "page": "以天地留白、侧栏注记/出处轨、宋体标题与黑体正文（或全宋精排）构筑阅读秩序；杜绝装饰性英文大写标签。",
+        "image": "以克制留白、图版编号、实物标本或版画/线描语言配合文字空间。",
+        "video": "以翻页、栏位展开或慢节奏字句显现呼应阅读停顿，避免广告式快切。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "Lu Jingren & Chinese Book Design — AGI (Alliance Graphique Internationale)",
+          "url": "https://a-g-i.org/user/jingrenlu/"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "data-journalism-broadsheet",
+      "aliases": [
+        "数据新闻长版",
+        "数据新闻",
+        "Data Journalism",
+        "Reuters Graphics",
+        "澎湃美数课"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "evidence-first-broadsheet",
+        "semantic-data-restraint"
+      ],
+      "thesis": "以直入证据链的新闻叙事结构、紧凑图注和严格语义色承载实证调研、基准评测与多来源核查报告。",
+      "distinguish": "区别于营销落地页和纯装饰报告：首屏不浪费在情绪海报，图表视觉严格服从数据编码（如 lieflat-charts），每个结论紧邻方法与出处。",
+      "auto_match": true,
+      "refinement": "围绕核心数据发现组织段落与图表节奏，明确区分实测事实、推断与数据边界。",
+      "media": {
+        "page": "紧凑导语+核心发现条带+高信息密度图文混排；页面保持冷静中性底色，让数据编码色成为唯一视觉焦点。",
+        "image": "标注清晰的图解、对照切片或注释地图，图注直接指出读者该观察的变化。",
+        "video": "以数据逐步展开、标注聚焦和对照切换驱动解释，控制单屏信息量。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "Reuters Graphics",
+          "url": "https://www.reuters.com/graphics/"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "japanese-modular-poster",
+      "aliases": [
+        "日本现代海报",
+        "日本平面",
+        "Ikko Tanaka",
+        "Kenya Hara",
+        "原研哉",
+        "田中一光"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "radical-negative-space-ma",
+        "tactile-graphic-economy"
+      ],
+      "thesis": "以大面积克制留白（间）和极少数高凝练图形/色面制造瞬间识别度与安静张力。",
+      "distinguish": "区别于普通极简风（空洞白底配细灰字）：日本现代海报靠强比例反差、实体色域重量或材质触感撑起大留白，不会显得单薄。",
+      "auto_match": true,
+      "refinement": "明确哪一个视觉焦点承担全部视觉重量（色块、字形或实景裁切），其余元素彻底退后。",
+      "media": {
+        "page": "大留白配合单组高分量几何色面或大字标题，正文区域退居清晰紧凑的辅助栏，拒绝多卡片堆叠。",
+        "image": "单一凝练主题图形悬浮或锚定在宽阔安静底面上，边缘果断、色彩纯粹。",
+        "video": "以长时间静止留白、极少关键变化与克制环境音/静音形成呼吸感。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "Ikko Tanaka — MoMA Collection",
+          "url": "https://www.moma.org/artists/5803"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
+    },
+    {
+      "id": "archival-technical-manual",
+      "aliases": [
+        "技术手册",
+        "工业说明书",
+        "Technical Manual",
+        "Dieter Rams",
+        "Braun Manual",
+        "ISO Spec"
+      ],
+      "family": "graphic-editorial",
+      "signature_features": [
+        "tabular-spec-registration",
+        "instrument-clarity-surface"
+      ],
+      "thesis": "以工业产品说明书与工程规范书的字段登记、等宽参数表和功能色点建立冷静、可操作、零废话的界面语言。",
+      "distinguish": "区别于仿旧档案袋或科幻仪表盘：不使用做旧纸纹、印章或霓虹发光，而是靠精确字段结构、清晰状态信号和紧凑操作层级取胜。",
+      "auto_match": true,
+      "refinement": "区分固定规格字段与动态操作态，优先保证表格扫描速度与键盘可操作性。",
+      "media": {
+        "page": "清晰分区头、等宽字段登记栏、直角边框表格、极少量高辨识功能色点（如橙/绿/红状态灯），适配工具 UI 与技术规格页。",
+        "image": "正交视图、剖面标注图或高对比硬件线图，配精确引线标号。",
+        "video": "以步骤编号、部件高亮和稳定镜头节奏展示操作流程。"
+      },
+      "media_status": "平面与编辑设计转译建议，须在实际内容与视口下核验。",
+      "sources": [
+        {
+          "title": "NASA Graphics Standards Manual (1976) — Smithsonian / NASA",
+          "url": "https://www.nasa.gov/wp-content/uploads/2015/01/nasa_graphics_manual_nhb_1430-2_jan_1976.pdf"
+        }
+      ],
+      "definition_status": "graphic-editorial reference direction"
     }
   ],
   "coverage": {
@@ -1338,6 +1635,7 @@
       "卡姆登镇画派": "camden-town-group",
       "形而上绘画": "metaphysical-painting"
     },
-    "status": "definitions complete; visual classification and rendering not benchmarked"
+    "status": "definitions complete; visual classification and rendering not benchmarked",
+    "graphic_editorial_direction_count": 7
   }
 }

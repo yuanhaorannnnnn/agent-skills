@@ -103,7 +103,7 @@ def main() -> int:
     group.add_argument("--url", default="")
     group.add_argument("--file", type=Path)
     args = parser.parse_args()
-    print(json.dumps(inspect(args.wiki_root, args.url, args.file), ensure_ascii=False, indent=2))
+    print(json.dumps(inspect(args.wiki_root.expanduser().resolve(), args.url, args.file), ensure_ascii=False, indent=2))
     return 0
 
 

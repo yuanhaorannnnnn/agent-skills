@@ -68,7 +68,7 @@ X Likes的pending.json负责条目/part消费；issues负责邮件发送。每�
 
 ## 钉钉文档交付终点
 
-所有已授权的钉钉文档输出统一遵循 `~/.agents/repos/agent-skills/references/dingtalk-delivery-routing.md`（按实际受众选终点并核验目录、权限与防重；私有周报草稿与只读同步维持原约束，不新增发送、通知或迁移授权）。
+所有已授权的钉钉文档输出统一遵循 `~/.agents/references/dingtalk-delivery-routing.md`（按实际受众选终点并核验目录、权限与防重；私有周报草稿与只读同步维持原约束，不新增发送、通知或迁移授权）。
 
 ## 直接付费调用
 

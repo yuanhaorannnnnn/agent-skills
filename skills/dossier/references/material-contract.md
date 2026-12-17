@@ -1,12 +1,6 @@
-# 材料包与索引
+# 卷宗材料包与索引
 
-此契约用于建档模式的新建、人物分支沿原ID补充，以及更新模式的修改。调档保持源包与身份索引只读，默认展示的 HTML/渲染回执写在包外。旧版档案仍可读取，不强制迁移；不满足 Archive 输入契约时返回原档并说明展示限制。
-
-## 存储根与权威入口
-
-Canon `artifacts/dossier-index.json` 是唯一身份目录。默认从其 `archive_root` 解析档案馆位置；`storage_policy` 可引用 Canon 的存储决策。新包放 `<archive_root>/dossiers/<project-or-topic>/<id>/`，不随当前代码分支或工作目录改变。
-
-调档先读取索引指定入口；馆内范围检索和迁移映射用于处理未命中或历史路径。已迁移旧包保留为历史副本，不继续双写。调档保持只读，不因缺路径自动迁移、重建、登记或回写索引。
+从 `~/.agents/canon/artifacts/dossier-index.json` 取 `archive_root`，定位与查重按[卷宗主文件](../SKILL.md)执行。调档只读，渲染成品与回执放在包外。
 
 ## 包结构
 
@@ -19,17 +13,13 @@ Canon `artifacts/dossier-index.json` 是唯一身份目录。默认从其 `archi
 
 入口与材料文档不强制上述文件名，但必须由 manifest 显式引用。来源只读；整理稿与原件清楚区分。核心结论在正文附 source ID/定位；manifest 不承担事实正文。
 
-## 主题覆盖记录
+## 覆盖记录
 
-建档需要新建或沿原ID补充时，先在入口或已有材料中形成覆盖表；仅复用返回既有档案时不补写。交付前按 `SKILL.md` 的覆盖复核更新；表不是固定分类模板，也不增加 manifest 必填字段。
+建档或补充时在入口或已有材料中维护受影响的工作线。交付前对照索引、任务和目录复核，记录范围和未读缺口。只读调档不补写。
 
-| 主题面/工作线 | 来源线索与实际读取范围 | 已收材料或证据缺口 | 未纳入理由（若有） |
+| 工作线 | 来源 ID 与实际读取范围 | 材料 ID 或证据缺口 | 排除理由 |
 |---|---|---|---|
-| 按初检发现的实际工作线填写 | 来源 ID/位置；区分已读、部分读取与仅线索 | 材料 ID/可调阅位置，或仍缺何种原件 | 例如用户限定范围；不以“非技术核心”为默认排除理由 |
-
-来源与材料定位复用 manifest 的 ID，不复制事实正文。初检尚未读取的候选可先记线索，复核时不得算作已覆盖证据。重要未读线索仍未处置时，记录待补查与覆盖限制，不给完整覆盖结论。
-
-表旁记录复核所对照的索引/关联任务/目录范围、结果及未覆盖项；若有单独覆盖材料，按普通 material 引用。已存在的 `gaps` 同步保留证据缺口；范围外项说明理由，不伪装成缺失原件。结构 gate 的 pass 与覆盖复核结果独立。局部更新只维护受影响项；只读调档不创建/补写本表，旧卷不因新增约定而自动迁移。
+| <主题面> | <原件与定位> | <可调阅材料或缺失项> | <范围外原因> |
 
 ## Manifest 示例
 
@@ -71,11 +61,11 @@ Canon `artifacts/dossier-index.json` 是唯一身份目录。默认从其 `archi
   "archive_root": "/resolved/archive",
   "storage_policy": "/resolved/canon/decisions/unified-dossier-archive.md",
   "dossiers": [
-    {"id": "lidar-weather", "scope": "simulation/lidar-weather", "title": "激光雷达天气模型", "aliases": ["LiDAR雨雪雾"], "path": "/resolved/archive/dossiers/simulation/lidar-weather/manifest.json"}
+    {"id": "lidar-weather", "scope": "simulation/lidar-weather", "title": "激光雷达天气模型", "aliases": ["LiDAR雨雪雾", "MEMS天气建模"], "path": "/resolved/archive/dossiers/simulation/lidar-weather/manifest.json"}
   ]
 }
 ```
 
-旧版条目 `path` 可指向现有入口 Markdown，不必先做 manifest。ID 全库唯一；相同 scope 内标题/alias 归一化冲突必须先复用或消歧。不同 scope 的同名对象可以并存，但检索时必须展示范围。Gate 的 NFKC/casefold/空白归一化只捕获确定冲突，不能证明语义上不存在重复。
+登记时，索引中的 ID、标题和别名集合要与 manifest 一致，`path` 指向该 manifest。旧版条目 `path` 可指向现有入口 Markdown，不必先做 manifest。ID 全库唯一；相同 scope 内标题/alias 归一化冲突必须先复用或消歧。不同 scope 的同名对象可以并存，但检索时必须展示范围。Gate 的 NFKC/casefold/空白归一化只捕获确定冲突，不能证明语义上不存在重复。
 
 只读调档可以直接使用 Canon 原有 artifact index。专用身份索引尚不存在不阻止查找已有主题页，也不授予创建空索引或迁移权限。

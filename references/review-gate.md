@@ -1,106 +1,31 @@
 # Review Gate
 
-Shared quality gate for code-producing workflows. Use it after implementation and local validation, before handoff, closeout, or commit.
+## 何时需要正式审查
 
-Read with the workflow output contract:
+先验证行为，再检查实际 diff。局部、可逆、当前能验证且无下列风险的改动，检查任务范围、正确性和回归即可。回复说明验证和缺口，无需额外审查文件或状态表。不能仅凭行数决定风险。
 
-```text
-~/.agents/repos/agent-skills/references/skill-output-contract.md
-```
+有以下任一情况，交付前执行正式审查。已有同一 diff、验收条件和验证证据的等效审查可复用，后续变更需复核影响范围。
 
-## When To Run
+- 用户、仓库或工作流明确要求审查。委托结果需由主执行者核实。
+- 公共接口、权限、安全、隐私、预算、数据契约、删除或迁移。
+- 共享规则与门禁、构建打包、关键状态流转、跨仓库联动、生产或外部副作用。
+- 提交、推送、发布或正式交接前。不得将审查移到操作之后。收尾复用已有验证，不在收尾阶段另启构建。
 
-Run Review Gate when a workflow has produced code or a technical artifact that will be delivered:
+## 如何判断
 
-- `repair Fix`: after fix + monitored/local validation, before Closeout.
-- `tasking Engage`: after implementation, before traceback/sanitize.
-- `execute`: after the goal is implemented, before traceback/sanitize.
-- `sanitize`: before commit/push, unless an equivalent review gate already passed for the same diff.
+对照用户要求、批准的方案或验收条件，查看当前分支、基线、实际改动与相关测试。区分两项判断，任何一项有阻断都不能通过。
 
-For proposal/report-only work, use a lighter review focused on assumptions, evidence, and missing risks.
+- **Standards** 核对工程约束、职责、错误处理、安全、依赖与回归。
+- **Spec** 核对需求和遗漏，区分静态检查、构建、运行、设备与实际交付证据。缺少关键验收证据不得报通过。
 
-## Workflow Position
+优先用可用且获准的独立审查。Codex 可用 /review，其他端用相应审查工具。不可用时做本地对抗式自审并说明原因，不冒充独立审查。明确要求独立审查时，自审不代替该要求。
 
-Review Gate sits after implementation and local validation, before irreversible handoff:
+每个问题说明触发条件、影响、位置、证据及与本次修改的关系。无关旧问题单列。变更暴露、加重或依赖的旧缺陷计入本轮。复核修复和新增风险，重复检查无新证据时带回讨论。
 
-```text
-Plan/Fix brief -> implementation -> validation/monitoring -> Review Gate -> traceback when applicable -> sanitize/Closeout/Turnover
-```
+## 阻断与记录
 
-- `execute` and `tasking Engage`: Review Gate runs before traceback/sanitize.
-- `repair Fix`: Review Gate runs before commit/push and before Closeout.
-- `sanitize`: consumes prior Review Gate evidence or runs the gate before commit/push.
-- `Closeout`/`Turnover`: do not run new builds; they consume prior validation and Review Gate evidence.
+- P1 正确性、数据、安全、构建测试失败、交付阻断或错误外部操作。
+- P2 可能回归、关键检查缺失、责任不清或维护风险。P3 仅为可选优化。
+- 任一 P1 或至少三个 P2 → BLOCK。其余未解决问题随结果说明。未解除或未获明确豁免，不得提交、发布或进入下一交付阶段。豁免不能扩大授权。
 
-If no design doc, fix plan, acceptance checklist, or public contract exists, traceback may be skipped, but the skip reason must be recorded in Canon.
-
-## Inputs
-
-Collect only the evidence needed for review:
-
-- Canon task page path when the work has one; for local direct work use the user request and current diff.
-- Current branch and base branch.
-- `git diff --stat` and focused diff for changed files.
-- Relevant design/fix plan/test evidence paths.
-- monitored or local validation summary, when present.
-
-Do not paste large logs or full files. Link artifacts by absolute path.
-
-## Independent Review Axes
-
-Review two axes separately. A pass on one axis cannot offset a failure on the other.
-
-1. **Standards** — repository rules, safety, maintainability, error handling, tests, and architecture. If a public interface changed, check whether the module hides more complexity behind a stable/smaller surface; flag unjustified interface expansion.
-2. **Spec** — implementation matches the design, fix plan, acceptance checklist, or user-approved observable target. Verify behavior and omissions, not naming resemblance.
-
-Record findings under `Standards` and `Spec`, then apply blocker policy to the combined set.
-
-## Finding Evidence, Re-review, and Validation Limits
-
-1. **Evidence and attribution:** Each finding must name a concrete trigger, impact, and verified file/line location, and classify its relation to the change: introduced, exposed or worsened by the change, or unrelated pre-existing issue. Explain that relationship from the current diff and connected code; do not report speculation as a confirmed defect. List unrelated pre-existing issues separately as follow-ups and exclude them from this change's blocker counts. An older defect that the change exposes or depends on for safe delivery remains relevant; age alone does not exempt it.
-2. **Re-review and convergence:** Check whether prior findings are resolved and whether the fixes introduce regressions, focusing on the new diff and affected dependencies. Reuse valid evidence for unchanged code; reopen a resolved finding only with new evidence. If repeated rounds make no substantive progress, stop repeating the same review and reassess the approach, unresolved disagreement, or missing evidence. Record the remaining blocker and next action; a round limit never grants a pass or waives an unresolved blocker.
-3. **Validation limits:** State the change's key failure modes, which executed checks cover them, and what remains unverified. Link existing test results and review evidence rather than creating a duplicate report. Distinguish static inspection, executed tests, and runtime validation; passing a narrow check does not establish broader behavior. Assess material validation gaps under the blocker policy.
-
-## Reviewer Selection
-
-Prefer an independent reviewer over self-review whenever available in the current runtime:
-
-1. **Codex runtime**: use `/review` (or adversarial review stance when the change touches shared contracts, build systems, status transitions, data formats, public APIs, external side effects, or production handoff).
-2. **Other runtimes (e.g., Antigravity / Gemini Neon, Pi, or multi-model harnesses)**: use an independent review subagent or available cross-model/Codex review command (`/codex:review` or `/codex:adversarial-review` where installed). Record the actual reviewer model and command.
-3. **Fallback only**: if no independent review tool or subagent is available, perform local adversarial review and explicitly record the fallback reason; never claim an independent or Codex review occurred.
-
-## Blocker Rules
-
-Default blocking policy, applied to findings relevant to the current change as defined above:
-
-- Any P1 finding → BLOCK.
-- Three or more P2 findings → BLOCK.
-- No P1 and P2 count ≤ 2 → PASS; record findings as follow-ups.
-- Diff < 20 changed lines and no new files → SKIP, unless the change touches status transitions, build scripts, security/data handling, public APIs, external side effects, or workflow gates.
-
-Severity definitions:
-
-- P1: correctness break, data loss, security issue, build/test failure, broken workflow state, wrong external status mutation, destructive operation risk, or behavior that blocks delivery.
-- P2: likely regression, missing validation, ambiguous ownership, brittle logic, incomplete evidence, maintainability risk, or nearby-contract risk that should be fixed soon.
-- P3: style, naming, cleanup, docs polish, or optional improvement.
-
-Examples that block regardless of size:
-
-- Yunxiao/DingTalk status or owner mutation.
-- Build, packaging, deploy, or monitor command changes.
-- Public API, schema, protocol, state machine, or permission changes.
-- File deletion, overwrite, migration, or irreversible side effects.
-
-Non-blocking findings can be recorded as follow-ups if they do not affect the current delivery.
-
-## Canon Output
-
-For durable work, write review results to the task page:
-
-- `## Findings`: concise findings and disposition.
-- `## Evidence`: review runtime, exact command (`/codex:review`, `/codex:adversarial-review`, or `/review`), result/job id or summary, linked update card, validation evidence. If fallback was used, record `Codex review: not used` and the reason.
-- `## Timeline`: material state change such as `review_passed`, `review_blocked`, or `review_skipped`.
-
-For local direct work, report the verdict, findings, and validation in the current response.
-
-If the review blocks delivery, do not proceed to sanitize, Closeout, or Turnover until blockers are fixed or explicitly waived by the user.
+结果只记一次。本地任务写在回复中，持久任务记在 Canon Progress，含结论、审查方式、运行环境、可核实的命令或引用、验证边界和遗留项。已单列的 Findings、Evidence、Timeline 直接链接。专项工作流要求的字段与回执仍保留。有批准的设计、修复计划或验收文件时，依约在审查后、收尾前使用 traceback。无适用文件时在持久任务说明跳过原因。

@@ -77,10 +77,8 @@ section decision-oriented:
 6. End with acceptance criteria, risks, code navigation, current status, and a
    checkbox decision record.
 
-Save the selected artifact according to the development repository's AGENTS.md
-and documentation layout. CARLA uses `Docs/tasks/<slug>/design.md`; repositories
-without a documented layout retain the `.proposal/<slug>/` default. Do not silently promote it to a different repository or treat a
-prepared document as an approved decision. The shared output boundary is
+Keep the design in the development repository, alongside related work.
+A prepared document still awaits review. The shared output boundary is
 documented in [`canon-output-contract.md`](../../references/canon-output-contract.md).
 
 ## Evidence and scope boundary
@@ -99,6 +97,8 @@ python3 skills/conops/scripts/quality_gate.py <path-to-design-doc.md-or-index.ht
 ```
 
 The legacy-named gate is a structure lint only: readable, nonempty, non-placeholder body. It does not require fixed headings, balance scope counts, or ban words. Its pass is not design approval. Semantic review owns factual accuracy, trade-offs, evidence strength, and executable acceptance. For empirical or calibration designs, read the shared `../../references/research-admission.md` before proposing a fit.
+
+Before implementation, two optional pre-implementation checks are available: [`references/grill-me.md`](references/grill-me.md) for in-context decision-tree questioning with the user, and [`references/blind-review.md`](references/blind-review.md) for context-isolated read-only subagent review (zero-context comprehension paraphrase + codebase implementation-readiness audit). Run a blind review when the user requests it or accepts a proposal to review a significant cross-module design or complex interface. Route unresolved architectural disputes to `warroom`.
 
 ## Boundary with `breach`
 
@@ -120,5 +120,4 @@ or make static HTML stand in for runtime evidence.
 HTML retains the selected content, using semantic headings and lists. The lint reads static HTML text;
 it ignores head metadata, scripts, styles, and comments, and does not execute
 JavaScript or compute CSS visibility. Breach visual checks remain required.
-Use the same task directory for both formats (`index.html` by default for HTML),
-subject to explicit project or caller paths.
+Keep both formats together unless the project or caller specifies separate locations.

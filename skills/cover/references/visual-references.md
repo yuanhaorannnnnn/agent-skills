@@ -1,73 +1,22 @@
-# Artist and film references
+# 艺术与影视参考
 
-Use for art-led or motion-facing design. This is a discovery pool: study the
-specific work before selecting a primary reference for a project. Add others only
-for specific unresolved questions. Do not combine the
-whole pool or turn a successful brand into a universal default.
+先看 `~/.agents/wiki/queries/20261026-cross-media-visual-language-reference-library.md`。原件、采样帧和来源记录在 `~/.agents/wiki/raw/collections/20261026-visual-language/manifest.json`。本地不可用时按原链接查找。
 
-## Adding and selecting references
+按[风格选择](style-routing.md)记录具体作品、片段、观察方式和影响的决定。需要信息层级与中文编排时查[编辑设计](graphic-editorial-guide.md)，造型与材质查[绘画标签](art-style-guide.md)。
 
-Use [Style routing](style-routing.md) for the extensible catalog, observation
-fields, selection order and uncertain outcomes. The prose list below is a set
-of research leads, not a hardcoded routing table. New source records belong in
-the source manifest; add catalog entries only for genuinely new directions.
+## 2026-10-26 样本
 
-## Initial leads inspected on 2026-10-26
+以下为当时的元数据和抽帧观察。选用时重看原件，提到运动、声音或制作方法时分别查证。
 
-These observations come from X metadata and sampled frames in the source
-conversation, except the explicitly attributed creator statements. They are
-starting points, not complete film analyses. The curated media now has a local archive, linked below. Reopen the exact
-source or archive when using it; these notes do not establish full audiovisual
-review.
+| 作品 | 观察线索 |
+|---|---|
+| [29 art styles with a rider](https://x.com/wanghanxu1/status/2114203291748098511) | 同一骑手贯穿不同造型、颜色和肌理。发布账号为转发者，原作者待核。 |
+| [Kimi K2.5 launch](https://x.com/Kimi_Moonshot/status/2016021783833673897) | 暗底、大字、彩色窗口与成组 agent 并置。看尺度和数量如何表达能力。 |
+| [Claude Haiku launch](https://x.com/claudeai/status/2107894039626277339) | 浅底、细弧、不同裁幅与衬线标题。看图像和形状如何反复呼应。 |
+| [Zach Lieberman](https://x.com/zachlieberman/status/2114150202504544767) | 暗场变形圆环、短线和微弱色光。运动规律与算法需另查。 |
+| [Dave / beesandbombs](https://x.com/beesandbombs/status/1651212380628451329) | 窄幅单色文字与局部高亮。节奏尚未核验。 |
+| [Marcelo fintech concept](https://x.com/marcelofanti_/status/2111469531378188571) | 深蓝与薄荷色、粗字和悬浮 UI。注意保留产品自己的特征。 |
 
-| Work | Observed choice / evidence | Possible adaptation |
-|---|---|---|
-| [29 art styles with a rider](https://x.com/wanghanxu1/status/2114203291748098511) | Sampled frames: changing shape, color, texture and setting around a recurring rider motif. Reposting account; original creator unconfirmed. | Compare visual grammars around a shared subject. The labels are not a verified art-history taxonomy. |
-| [Kimi K2.5 launch](https://x.com/Kimi_Moonshot/status/2016021783833673897) | Sampled frames: dark fields, large type, colorful output windows and agent arrays. | Use compositional scale and multiplicity to explain a capability; do not adopt every showcased website as Kimi's brand. |
-| [Claude Haiku launch](https://x.com/claudeai/status/2107894039626277339) | Sampled frames: pale field, thin arc, heterogeneous image crops and serif title. | Define a repeatable image/shape relationship rather than extracting only beige and serif type. |
-| [Zach Lieberman](https://x.com/zachlieberman/status/2114150202504544767) | Sampled frames: short lines around a distorted ring in a dark field with subtle chromatic light. | Explore a subject-led generative form; exact motion and algorithm require further inspection. |
-| [Dave / beesandbombs](https://x.com/beesandbombs/status/1651212380628451329) | Sampled frames: narrow monochrome text column with locally bright words. | Study density and selective emphasis; timing and underlying rule are unverified. |
-| [Marcelo fintech concept](https://x.com/marcelofanti_/status/2111469531378188571) | Sampled frames: navy/mint, bold type and floating UI cards. | Product-information reference, with a risk of generic tech-promo treatment if copied without a project-specific idea. |
+制作署名可从 [Yuval Haker](https://yuvalhaker.com/) 和 [Yuta Endo 的 Anthropic 项目](https://yuuuta.com/anthropic/) 追查。后者列出 Conner Griffith、Yuval Haker、Yuta Endo 和 PROM Creative，提到预告与解说片的声音连续性。逐件核实署名。
 
-Creator trail: [Yuval Haker](https://yuvalhaker.com/) and
-[Yuta Endo's Anthropic credits](https://yuuuta.com/anthropic/) identify a route to
-animation and sound authorship. Yuta's page credits Conner Griffith, Yuval Haker,
-Yuta Endo and PROM Creative, and describes sonic continuity between teasers and
-an explainer. Do not transfer those credits to every Claude launch video.
-
-## Select and translate
-
-For each chosen work, retain its exact source, identifiable frame/sequence,
-inspection level and the decision it changes. Separate visible properties,
-creator-reported methods, and our own adaptations. Discover a creator through
-several works before claiming a persistent personal style; one clip supports
-claims about that clip only.
-
-Translate relationships: cropping and repetition, scale and empty space, hard
-versus soft edges, color contrast, material behavior, motion character, and
-sound/image relationships. Avoid “like brand X” as the entire instruction.
-An uninspected result is a lead, not evidence. Art-history definitions or
-production-tool claims need their own sources if the project relies on them.
-
-
-## Local research collection and evaluated samples
-
-For this user's reference collection, start at
-`/media/$USER/2T/files/wiki/queries/20261026-cross-media-visual-language-reference-library.md`.
-The source manifest is
-`/media/$USER/2T/files/wiki/raw/collections/20261026-visual-language/manifest.json`:
-7 external videos (one reused), sampled frames, selected X API records, creator
-page snapshots, and 5 separately identified original samples. If unavailable,
-use the source URLs above; do not assume a portable installation contains media.
-
-The Passdown samples and their earlier comparison remain historical records.
-The user subsequently removed their three experimental techniques from the
-active style reference candidates; do not use that comparison as a default for
-new work. Explicit requests for an individual technique remain valid.
-
-## 29-label definition coverage
-
-The original video labels now map to 29 sourced historical-inspired directions,
-with the three previous experimental techniques excluded from style candidates. Use [the guide](art-style-guide.md)
-and [catalog](style-catalog.json); the source video remains an illustration
-reference, not the sole authority for these definitions.
+Passdown 的材料拼贴、生成线场、强字体编排三个实验仅作历史记录，用户明确点名时再用。

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prototype"
+  short_description: "Compare interactive UI variants in an isolated switcher"

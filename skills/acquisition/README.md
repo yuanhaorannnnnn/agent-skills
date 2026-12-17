@@ -4,7 +4,7 @@ Acquisition turns a URL, PDF, video, or local clipping into a durable, traceable
 
 ## When to use it
 
-Use Acquisition when the material itself is the learning object: an article, paper, talk, interview, or other source. For a system-level study of a repository, software product, developer tool, or platform, use the separate `chart` workflow instead. A single article about such a tool can still go through Acquisition.
+Use Acquisition when the material itself is the learning object: an article, paper, talk, interview, or other source. This includes individual articles about software and developer tools.
 
 The detailed routing and operating contract is in [`SKILL.md`](./SKILL.md). It covers web articles, YouTube/Bilibili/Xiaohongshu/X videos, PDFs, local media, and browser clippings.
 

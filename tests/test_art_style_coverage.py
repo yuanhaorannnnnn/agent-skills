@@ -30,8 +30,22 @@ class ArtStyleCoverageTests(unittest.TestCase):
                     self.assertTrue(result["artifact_direction_required"])
                     selected.add(result["selected"])
         self.assertEqual(len(selected), 29)
-        self.assertEqual(len(CATALOG["styles"]), 29)
+        historical = [s for s in CATALOG["styles"] if s.get("family") == "historical-inspired"]
+        self.assertEqual(len(historical), 29)
         self.assertEqual(set(CATALOG["coverage"]["source_label_map"]), set(LABELS))
+
+    def test_graphic_editorial_layer_routes_and_matches(self):
+        editorial = [s for s in CATALOG["styles"] if s.get("family") == "graphic-editorial"]
+        self.assertEqual(len(editorial), CATALOG["coverage"]["graphic_editorial_direction_count"])
+        self.assertGreaterEqual(len(editorial), 7)
+        for style in editorial:
+            with self.subTest(style=style["id"]):
+                res = router.route({"medium": "page", "explicit_style": style["aliases"][0]}, CATALOG)
+                self.assertEqual(res["status"], "selected")
+                self.assertEqual(res["selected"], style["id"])
+                obs = router.route({"medium": "page", "observations": observe(*style["signature_features"])}, CATALOG)
+                self.assertEqual(obs["status"], "proposed")
+                self.assertEqual([c["id"] for c in obs["candidates"]], [style["id"]])
 
     def test_temporary_techniques_are_not_style_candidates(self):
         for label in ("材料拼贴", "生成艺术线场", "强字体编排"):

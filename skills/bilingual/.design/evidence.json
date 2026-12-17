@@ -1,0 +1,18 @@
+{
+  "references_studied": [
+    "https://laws-lois.justice.gc.ca/PDF/O-3.01.pdf",
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf#page=13",
+    "https://www.oralhistoryonline.org/wp-content/uploads/2021/05/OHMS-User-Guide_Master_Aviary_v2.0_09_17.pdf#page=43",
+    "https://raw.githubusercontent.com/Financial-Times/chart-doctor/main/visual-vocabulary/README.md",
+    "用户上传的护城河评分截图（此前原始数据记录）"
+  ],
+  "adaptations": {
+    "https://laws-lois.justice.gc.ca/PDF/O-3.01.pdf": "沿用历史封面及第 10 页的观察以及用户指定方向：同段齐头、双语独立成列，保留稳定版心与细线页眉；不沿用法律公报装饰。当前未重看原页。",
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf#page=13": "本次看第 13–14 页实际渲染。借独立图宽、图注编号和章节定位；图 1 在验证版只放一份，保留印刷页码和 PDF 页号。",
+    "https://www.oralhistoryonline.org/wp-content/uploads/2021/05/OHMS-User-Guide_Master_Aviary_v2.0_09_17.pdf#page=43": "沿用历史第 43 页及用户认可的 Latent Space 节选版：用话题与回听锚点定位，不复制播放器。",
+    "https://raw.githubusercontent.com/Financial-Times/chart-doctor/main/visual-vocabulary/README.md": "读过官方说明 Ranking / Ordered bar；以共同零基线和统一刻度比较，不借用 FT 海报视觉皮肤。",
+    "用户上传的护城河评分截图（此前原始数据记录）": "沿用此前核对的 16 项、组名、名次与数值；本次从历史双语 PDF 复核 16 项，不声称重看截图原件。"
+  },
+  "user_supplied_direction_not_independently_observed": "King’s College Hospital 年报第 5 页（用户截图的观察）：分组标题和右齐页码。本次实现内部页码和外部原文的独立跳转。",
+  "wholesale_copy": false
+}

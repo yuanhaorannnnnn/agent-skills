@@ -11,9 +11,10 @@ import re
 import sys
 from pathlib import Path
 
-_DSH_ROOT = os.environ.get("DSH_DATA_ROOT") or os.path.join("/media", os.environ.get("USER", ""), "2T")
+_DSH_ROOT = os.environ.get("DSH_DATA_ROOT")
+CANON_ROOT = (Path(_DSH_ROOT) / "Canon" if _DSH_ROOT else Path.home() / ".agents/canon").resolve()
 
-DEFAULT_INDEX = Path(_DSH_ROOT) / "Canon" / "artifacts" / "artifact-index.md"
+DEFAULT_INDEX = CANON_ROOT / "artifacts" / "artifact-index.md"
 LINK_FIELDS = ("source_path", "task_path", "update_card")
 
 
@@ -32,18 +33,25 @@ def _entries(index_path: Path) -> list[dict[str, object]]:
         elif current and line.startswith("  ") and not line.startswith("    ") and ": " in line:
             key, value = line.strip().split(": ", 1)
             if key in {"original_terms", "aliases"}:
-                try:
-                    parsed = json.loads(value)
-                except json.JSONDecodeError as exc:
-                    raise ValueError(f"{key} must use a JSON-compatible YAML string list") from exc
-                if not isinstance(parsed, list) or not all(isinstance(item, str) for item in parsed):
-                    raise ValueError(f"{key} must be a list of strings")
-                current[key] = parsed
+                current[key] = value
             elif key in {"kind", "title", "source_path", "task_path", "update_card", "alias_note", "date", "status", "notes"}:
                 current[key] = value.strip('"\'')
     if current:
         entries.append(current)
-    return [entry for entry in entries if entry.get("kind") == "historical-summary"]
+    # Other registry kinds have their own alias formats.
+    summaries = [entry for entry in entries if entry.get("kind") == "historical-summary"]
+    for entry in summaries:
+        for key in ("original_terms", "aliases"):
+            if key not in entry:
+                continue
+            try:
+                parsed = json.loads(entry[key])
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{key} must use a JSON-compatible YAML string list") from exc
+            if not isinstance(parsed, list) or not all(isinstance(item, str) for item in parsed):
+                raise ValueError(f"{key} must be a list of strings")
+            entry[key] = parsed
+    return summaries
 
 
 def _normalize(value: str) -> str:
@@ -51,7 +59,7 @@ def _normalize(value: str) -> str:
 
 
 def _mapped_path(raw_path: str, base: Path, mappings: list[str]) -> Path:
-    path = Path(raw_path)
+    path = Path(raw_path).expanduser()
     if not path.is_absolute():
         path = base / path
     candidates: list[tuple[int, Path, Path]] = []
@@ -136,6 +144,7 @@ def main() -> int:
     links = sub.add_parser("check-links", help="inspect links for one curated entry")
     links.add_argument("id", help="historical-summary artifact id from the index")
     args = parser.parse_args()
+    args.index = args.index.expanduser()
     try:
         if args.command == "query":
             result = query(args.index, " ".join(args.text), args.map_prefix)

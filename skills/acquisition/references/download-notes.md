@@ -1,31 +1,12 @@
-# Video Download Notes
+# 视频下载与转录
 
-## Platform behavior
+下载异常时用 `<skill-dir>/scripts/ingest_video.py` 的 `--dry-run` 核对 yt-dlp 参数。公开视频优先匿名读取。YouTube 先看字幕是否匹配版本，Bilibili 核对分 P，X 和小红书注意登录与访问范围。小红书按需传 `--user-agent`、`--referer`。
 
-- YouTube usually works without cookies for public videos, but subtitles vary by creator and locale.
-- Bilibili public videos usually work without cookies; higher quality, private, age-restricted, or region-limited content may require cookies.
-- X/Twitter often requires cookies because many videos are login-gated or rate-limited.
-- Xiaohongshu often requires cookies and may require a browser-like User-Agent or Referer.
+仅在授权内使用登录态，选 `--cookies-from-browser chrome`、`--cookies-from-browser firefox` 或 `--cookies cookies.txt`。不展示凭据，不绕过访问限制。
 
-## Cookie guidance
+## Bilibili 公开音轨
 
-Prefer `--cookies-from-browser chrome` or `--cookies-from-browser firefox` when the user has already logged into the target platform in that browser.
-
-Use `--cookies cookies.txt` when the user exports cookies manually. Do not print cookie contents in the final response.
-
-## Troubleshooting
-
-If extraction fails:
-
-1. Re-run with `--dry-run` and inspect the generated command.
-2. Try cookies from a logged-in browser.
-3. Try a custom User-Agent for Xiaohongshu.
-4. Ask the user to confirm the video is accessible in their browser.
-5. If the site extractor is broken, update `yt-dlp` before changing this skill.
-
-### Bilibili: yt-dlp HTTP 412 fallback
-
-Bilibili blocks yt-dlp aggressively. If `ingest_video.py` fails with HTTP 412, use the Bilibili playurl API directly:
+yt-dlp 返回 HTTP 412 时，若公开播放接口可用，在工作目录查 BVID 和目标分 P 的 CID，选音轨转 16 kHz 单声道。多 P 用 `data.pages` 核对 CID。
 
 ```bash
 # Get CID and metadata
@@ -43,18 +24,9 @@ curl -s "https://api.bilibili.com/x/player/playurl?bvid=BVID&cid=CID&qn=80&fnver
 
 # Download audio and convert
 curl -o audio.m4s -H "Referer: https://www.bilibili.com" "AUDIO_URL"
-ffmpeg -y -i audio.m4s -vn -ar 16000 -ac 1 <video_id>.wav
-rm audio.m4s
+ffmpeg -i audio.m4s -vn -ar 16000 -ac 1 "VIDEO_ID.wav"
 ```
 
-## ASR backend
+## 中文转录
 
-Use FunASR `iic/SenseVoiceSmall` as the primary ASR backend for Chinese social-video audio.
-
-If `scripts/transcribe_audio.py` reports that FunASR is missing, install:
-
-```bash
-pip install -U funasr modelscope
-```
-
-The first transcription can download model files. If network access is unavailable, pre-download the model into the local ModelScope cache before running the skill.
+`<skill-dir>/scripts/transcribe_audio.py` 使用 FunASR `iic/SenseVoiceSmall`。依赖 `funasr` 和 `modelscope`，首次使用可能下载模型。离线时检查本机 ModelScope 缓存。

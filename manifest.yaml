@@ -10,7 +10,7 @@ skills:
   calls: []
   handoffs: []
 - name: codify
-  enabled: true
+  enabled: false
   category: workflow
   invocation: model
   role: discipline
@@ -22,8 +22,7 @@ skills:
   category: debugging
   invocation: model
   role: discipline
-  calls:
-  - codify
+  calls: []
   handoffs: []
 - name: acquisition
   enabled: true
@@ -32,8 +31,14 @@ skills:
   role: adapter
   calls:
   - paperwork
-  handoffs:
-  - chart
+  handoffs: []
+- name: bilingual
+  enabled: true
+  category: media
+  invocation: user
+  role: renderer
+  calls: []
+  handoffs: []
 - name: herdr
   enabled: true
   category: automation
@@ -42,25 +47,25 @@ skills:
   calls: []
   handoffs: []
 - name: go-nogo
-  enabled: true
+  enabled: false
   category: meta
   invocation: model
   role: discipline
   calls: []
-  handoffs: []
-- name: chart
-  enabled: true
-  category: learning
-  invocation: user
-  role: orchestrator
-  calls:
-  - paperwork
   handoffs: []
 - name: sanitize
   enabled: true
   category: workflow
   invocation: user
   role: orchestrator
+  calls:
+  - debrief
+  handoffs: []
+- name: recon
+  enabled: true
+  category: workflow
+  invocation: model
+  role: discipline
   calls: []
   handoffs: []
 - name: conops
@@ -92,8 +97,36 @@ skills:
   role: renderer
   calls: []
   handoffs: []
-- name: after-action
+- name: prototype
   enabled: true
+  category: design
+  invocation: model
+  role: renderer
+  calls: []
+  handoffs: []
+- name: break-ui
+  enabled: true
+  category: design
+  invocation: model
+  role: discipline
+  calls: []
+  handoffs: []
+- name: interrupt-ui
+  enabled: true
+  category: design
+  invocation: model
+  role: discipline
+  calls: []
+  handoffs: []
+- name: fix-layout-shift
+  enabled: true
+  category: design
+  invocation: model
+  role: discipline
+  calls: []
+  handoffs: []
+- name: after-action
+  enabled: false
   category: workflow
   invocation: model
   role: renderer
@@ -106,15 +139,24 @@ skills:
   category: design
   invocation: model
   role: renderer
-  calls:
-  - paperwork
+  calls: []
   handoffs: []
 - name: debrief
   enabled: true
   category: review
   invocation: model
   role: renderer
-  calls: []
+  calls:
+  - breach
+  handoffs: []
+- name: deck
+  enabled: true
+  category: workflow
+  invocation: user
+  role: orchestrator
+  calls:
+  - paperwork
+  - breach
   handoffs: []
 - name: traceback
   enabled: true
@@ -124,17 +166,16 @@ skills:
   calls: []
   handoffs: []
 - name: tasking
-  enabled: true
+  enabled: false
   category: workflow
   invocation: user
   role: orchestrator
   calls:
-  - conops
   - execute
   - traceback
   handoffs: []
 - name: repair
-  enabled: true
+  enabled: false
   category: workflow
   invocation: user
   role: orchestrator
@@ -206,6 +247,20 @@ skills:
   category: media
   invocation: model
   role: adapter
+  calls: []
+  handoffs: []
+- name: netease-mail
+  enabled: true
+  category: automation
+  invocation: model
+  role: adapter
+  calls: []
+  handoffs: []
+- name: video-zh-sub
+  enabled: true
+  category: media
+  invocation: user
+  role: renderer
   calls: []
   handoffs: []
 metadata_schema:

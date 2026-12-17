@@ -1,43 +1,22 @@
 ---
 name: herdr
-description: "Inspect or control Herdr. In a Herdr-managed pane (HERDR_ENV=1), use the local CLI; from ChatGPT Web, Mobile, or Desktop, use the herdr_control MCP Bridge and never fall back to the CLI."
+description: |
+  查看或控制 Herdr 工作区、标签页和窗格。Herdr 内用 CLI，外部 ChatGPT 客户端用 herdr_control MCP Bridge。
 ---
 
-# herdr — agent skill
+# Herdr
 
-## Runtime Routing
+## 选择入口
 
-Choose exactly one control path before doing anything:
+- `HERDR_ENV=1` 用本地 CLI。先运行 `herdr workspace list` 和 `herdr pane list`。命令、等待和 JSON 输出见 [CLI 参考](references/cli-reference.md)。
+- 其他环境只用本次已暴露的 `mcp__herdr_control__*`。Bridge 不可用或缺目标操作时说明缺口，不改用 CLI、Shell、Socket 或 HTTP。
 
-1. If `HERDR_ENV=1`, this is a Herdr-managed pane → use the local `herdr` CLI.
-2. Otherwise, if `mcp__herdr_control__*` tools are available → external ChatGPT client, use only the MCP Bridge.
-3. Otherwise, report that the Herdr Bridge is unavailable and stop.
+## 窗格操作
 
-When `HERDR_ENV` is not `1`, never inspect or control Herdr through the local `herdr` CLI, shell commands, socket files, or an HTTP fallback.
+ID 随关闭和拆分而变化。每次操作前重新列出窗格，按工作区、标签和目标确认归属。
 
-### External ChatGPT Clients: MCP Bridge
+- 查询：`list_agents` / `list_panes` → `read_pane` 或 `pane_wait_output`。
+- 输入：`prompt_agent`、`pane_send_text`、`pane_send_keys`、`pane_run`。
+- 管理：`pane_split`、`pane_close`。
 
-Use only tools actually exposed in the current tool list:
-
-- `mcp__herdr_control__list_agents` / `list_panes` — list agents/panes and fetch fresh pane IDs.
-- `mcp__herdr_control__read_pane` — read an existing pane.
-- `mcp__herdr_control__prompt_agent` — prompt an existing agent (requires user authorization for writes).
-- `mcp__herdr_control__pane_send_text`, `pane_send_keys`, `pane_run` — user-authorized input/commands in an existing pane.
-- `mcp__herdr_control__pane_wait_output`, `pane_split`, `pane_close` — wait or manage panes; closing requires explicit authorization for the exact pane.
-
-Pane IDs are ephemeral: call `list_agents` or `list_panes` immediately before every pane operation and never reuse an ID from an earlier turn. For writes, verify the pane still belongs to the intended target and report the resulting state. If a requested operation is not exposed by the Bridge, report the missing capability and stop without falling back to the CLI.
-
-### Herdr-Managed Panes: Local CLI (`HERDR_ENV=1`)
-
-Herdr organizes terminal sessions into **workspaces** (`1`, `2`), **tabs** (`1:1`, `1:2`), and **panes** (`1-1`, `1-2`). Public `agent_status` values: `idle`, `working`, `blocked`, `done` (finished, unread), `unknown`.
-
-IDs compact when workspaces/tabs/panes close — never treat them as durable; re-read from `list` or create/split responses before acting.
-
-Quick discovery:
-
-```bash
-herdr pane list
-herdr workspace list
-```
-
-For full workspace/tab/pane/wait commands, recipes, and JSON output notes, read [CLI reference](references/cli-reference.md).
+写入须有授权，操作后回读。关闭须明确授权到具体窗格。`done` 表示已完成但未读。

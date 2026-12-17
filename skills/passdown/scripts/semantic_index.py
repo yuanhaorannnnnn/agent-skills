@@ -10,13 +10,13 @@ import hashlib
 import importlib.metadata
 import json
 import os
-from pathlib import Path
-
-_DSH_ROOT = os.environ.get("DSH_DATA_ROOT") or os.path.join("/media", os.environ.get("USER", ""), "2T")
 import sqlite3
 import sys
+from pathlib import Path
 
-MODEL = Path(os.environ.get('PASSDOWN_EMBEDDING_MODEL_PATH', os.path.join(_DSH_ROOT, 'files/wiki/.research/wiki-semantic/model')))
+_DSH_ROOT = os.environ.get('DSH_DATA_ROOT')
+WIKI_ROOT = Path(_DSH_ROOT) / 'files/wiki' if _DSH_ROOT else Path.home() / '.agents/wiki'
+MODEL = Path(os.environ.get('PASSDOWN_EMBEDDING_MODEL_PATH', WIKI_ROOT / '.research/wiki-semantic/model')).expanduser().resolve()
 STATE = Path(os.environ.get('PASSDOWN_SEMANTIC_STATE_DIR', str(Path.home() / '.agents/passdown-semantic')))
 MAX_CHUNKS = 160
 MAX_NEW_SESSIONS = 4

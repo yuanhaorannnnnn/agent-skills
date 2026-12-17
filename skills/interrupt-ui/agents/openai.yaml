@@ -1,0 +1,3 @@
+interface:
+  display_name: "Interrupt UI"
+  short_description: "Test animation reversals, rapid input and focus recovery"

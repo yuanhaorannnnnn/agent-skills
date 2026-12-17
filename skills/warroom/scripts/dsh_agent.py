@@ -1,89 +1,50 @@
 #!/usr/bin/env python3
-"""War Room's local DSH Bridge client; credentials never enter job records."""
+"""Prepare War Room evidence and delegate through the Codex DSH Web Host CLI."""
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
-import socket
+import re
 import stat
+import subprocess
 import sys
-import time
 import uuid
 
-MAX_FRAME = 8 * 1024 * 1024
 MAX_PACKET = 128 * 1024
-NAMESPACE = 'warroom-joint-v1'
+NAMESPACE = 'warroom-web-host-v1'
 
 
 class AdapterError(Exception):
     pass
 
 
-class Bridge:
-    def __init__(self, endpoint: Path, timeout: float = 15):
-        info = endpoint.lstat()
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-            raise AdapterError('Endpoint must be an owner-only regular file.')
-        data = json.loads(endpoint.read_text())
-        if (data.get('version') != 1 or data.get('host') != '127.0.0.1'
-                or type(data.get('port')) is not int or not 0 < data['port'] < 65536
-                or not isinstance(data.get('token'), str) or not data['token']):
-            raise AdapterError('Unsupported local endpoint.')
-        self.timeout = timeout
-        self.sock = socket.create_connection(('127.0.0.1', data['port']), timeout=timeout)
-        self.stream = self.sock.makefile('rwb')
-        self.seq = 0
-        try:
-            self.identity = self.call('initialize', {
-                'authToken': data['token'], 'protocolVersion': '1.0', 'runtime': 'dsh',
-                'sessionNamespace': NAMESPACE,
-                'clientInfo': {'name': 'warroom', 'version': '1'},
-            })
-            if not isinstance(self.identity, dict):
-                raise AdapterError('Invalid Bridge handshake.')
-            identity = self.identity.get('identity', {})
-            if identity.get('runtime') != 'dsh' or identity.get('protocolVersion') != '1.0':
-                raise AdapterError('Unexpected Bridge identity or protocol.')
-        except Exception:
-            self.close()
-            raise
+def client_path(explicit):
+    if explicit:
+        return Path(explicit)
+    cache = Path.home() / '.codex/plugins/cache/personal/codex-dsh'
+    installed = [path for path in cache.glob('*/skills/dsh/scripts/web_host.py')
+                 if re.fullmatch(r'\d+\.\d+\.\d+', path.parents[3].name)]
+    if not installed:
+        raise AdapterError('Install the Codex DSH plugin or specify its Web Host client.')
+    return max(installed, key=lambda path: tuple(map(int, path.parents[3].name.split('.'))))
 
-    def close(self):
-        self.stream.close()
-        self.sock.close()
 
-    def call(self, method: str, params: dict | None = None):
-        self.seq += 1
-        frame = json.dumps({'jsonrpc': '2.0', 'id': self.seq,
-                            'method': method, 'params': params or {}}).encode() + b'\n'
-        if len(frame) > MAX_FRAME:
-            raise AdapterError('Request exceeds Bridge frame limit.')
-        self.stream.write(frame)
-        self.stream.flush()
-        deadline = time.monotonic() + self.timeout
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise AdapterError('Bridge request timed out; inspect the persisted job before retrying.')
-            self.sock.settimeout(remaining)
-            line = self.stream.readline(MAX_FRAME + 1)
-            if not line or len(line) > MAX_FRAME or not line.endswith(b'\n'):
-                raise AdapterError('Bridge closed or frame exceeded limit.')
-            response = json.loads(line)
-            if not isinstance(response, dict) or response.get('jsonrpc') != '2.0':
-                raise AdapterError('Invalid Bridge response.')
-            if response.get('id') != self.seq:
-                continue
-            if 'error' in response:
-                # Remote error messages can contain materials or credentials; omit them.
-                raise AdapterError('DSH RPC rejected: ' + method)
-            result = response.get('result')
-            if isinstance(result, dict) and result.get('ok') is False:
-                raise AdapterError('DSH operation rejected: ' + method)
-            return result
+def client_call(client, *arguments, prompt=''):
+    result = subprocess.run([sys.executable, str(client), *map(str, arguments)], input=prompt,
+                            text=True, encoding='utf-8', capture_output=True, timeout=100)
+    if result.returncode:
+        detail = result.stderr.strip().splitlines()
+        if detail and detail[-1].startswith('DSH Web error:'):
+            raise AdapterError(detail[-1])
+        raise AdapterError('DSH client failed; check the installed plugin and original request.')
+    response = json.loads(result.stdout)
+    if not isinstance(response, dict):
+        raise AdapterError('Invalid DSH client response.')
+    return response
 
 
 def packet_text(manifest: Path) -> tuple[str, str]:
@@ -150,36 +111,6 @@ def packet_text(manifest: Path) -> tuple[str, str]:
     return prompt, hashlib.sha256(raw + prompt.encode()).hexdigest()
 
 
-def catalogs(bridge):
-    return {name: bridge.call(method) for name, method in (
-        ('models', 'catalog.listModels'), ('permissions', 'catalog.listPermissions'),
-        ('presets', 'catalog.listAgentPresets'))}
-
-
-def selections(catalog, provider, model, effort):
-    candidates = [m for m in catalog['models']['models'] if m.get('enabled') is True
-                  and m.get('metadata', {}).get('provider') == provider
-                  and m.get('metadata', {}).get('model') == model]
-    if len(candidates) != 1:
-        raise AdapterError('Choose an exact available provider/model from inspect.')
-    chosen = candidates[0]
-    selected = chosen.get('selectionId')
-    if effort is not None:
-        levels = [r for r in chosen.get('reasoningItems', [])
-                  if r.get('id') == effort and r.get('enabled') is True]
-        if len(levels) != 1:
-            raise AdapterError('Requested reasoning effort is unavailable.')
-        selected = levels[0].get('selectionId')
-    permissions = [p for p in catalog['permissions']['permissions']
-                   if p.get('enabled') is True and p.get('metadata', {}).get('preset') == 'read-only']
-    if len(permissions) != 1 or not selected:
-        raise AdapterError('Explicit read-only permission or model selection unavailable.')
-    if not any(p.get('id') == 'minimal' and p.get('enabled') is True
-               for p in catalog['presets']['presets']):
-        raise AdapterError('The minimal agent preset is unavailable.')
-    return {'model': selected, 'permission': permissions[0]['selectionId']}
-
-
 def save_job(path, job):
     # Update only an existing owner-created record, using an atomic private file.
     temporary = path.with_name(path.name + '.' + uuid.uuid4().hex)
@@ -196,112 +127,76 @@ def read_job(path):
     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077):
         raise AdapterError('Job must be an owner-only regular file.')
     job = json.loads(path.read_text())
-    if (job.get('namespace') != NAMESPACE or not isinstance(job.get('sessionId'), str)
-            or not job['sessionId'].startswith('warroom-') or not job.get('readOnlySelection')):
-        raise AdapterError('Not a War Room job.')
+    if (job.get('namespace') != NAMESPACE or not job.get('initialRequest')
+            or not job.get('requestId')):
+        raise AdapterError('Not a Web Host War Room job. Historical Bridge jobs remain evidence only.')
     return job
 
 
-def state(bridge, job):
-    result = bridge.call('session.getState', {'sessionId': job['sessionId']})
-    if result.get('selections', {}).get('permission') != job['readOnlySelection']:
-        # Never continue a discussion after a user changed this session to write access.
-        raise AdapterError('Session permission changed; refusing continuation.')
-    if result.get('selections', {}).get('model') != job['modelSelection']:
-        raise AdapterError('Session model changed; re-evaluate identity before continuation.')
-    return result
+
+def review_prompt(text):
+    if not text.strip() or len(text.encode()) > MAX_PACKET:
+        raise AdapterError('Rendered review prompt must be nonempty and within 128 KiB.')
+    return text
 
 
-def summarize(current, pages, job):
-    items = [item for page in pages for item in page.get('items', []) if isinstance(item, dict)]
-    users = [i for i in items if i.get('role') == 'user'
-             and i.get('source', {}).get('clientMessageId') == job['requestId']]
-    turn = users[-1].get('turnId') if users else None
-    messages = [i for i in items if turn and i.get('turnId') == turn
-                and i.get('type') == 'message' and i.get('role') == 'assistant'
-                and i.get('status') == 'done']
-    endings = [i for i in items if turn and i.get('turnId') == turn and i.get('type') == 'turn.end']
-    reason = endings[-1].get('content', {}).get('reason', {}).get('kind') if endings else None
-    complete = all(p.get('snapshotComplete') is True for p in pages) and not pages[-1].get('nextCursor')
-    identity_matches = messages and all(i.get('source', {}).get('provider') == job['provider']
-                                       and i.get('source', {}).get('model') == job['model'] for i in messages)
-    tools_observed = any(i.get('type', '').startswith('tool') for i in items)
-    completed = bool(not tools_observed and complete and reason == 'completed' and current.get('status') == 'idle'
-                     and identity_matches)
-    # Do not export the provider's private reasoning stream as an expert opinion.
-    for page in pages:
-        page['items'] = [i for i in page.get('items', []) if not isinstance(i, dict)
-                         or i.get('content', {}).get('kind') != 'reasoning']
-    return {'status': 'completed' if completed else current.get('status', 'unknown'),
-            'completed': completed, 'toolsObserved': tools_observed,
-            'turnEndReason': reason, 'requestId': job['requestId'],
-            'finalMessages': [i.get('content', {}).get('text', '') for i in messages] if completed else [],
-            'state': current, 'pages': pages}
-
-
-def execute(args, bridge):
-    if args.command == 'inspect':
-        return {'identity': bridge.identity['identity'], 'features': bridge.identity.get('features'),
-                'catalogs': catalogs(bridge)}
-    if args.command == 'start':
+def execute(args, call):
+    if args.command in ('inspect', 'start'):
+        host = call('probe')
+        if host.get('review_enabled') is not True or host.get('review_prompt_limit', 0) < MAX_PACKET:
+            raise AdapterError('The DSH Web Host does not support scoped War Room reviews.')
+        if args.command == 'inspect':
+            return {'host': host, 'models': call('models')}
         prompt, digest = packet_text(args.packet)
-        selected = selections(catalogs(bridge), args.provider, args.model, args.effort)
-        # A new directory prevents reuse of an unrelated user's existing session/workspace.
+        review_prompt(prompt)
         args.job.parent.mkdir(mode=0o700, parents=True, exist_ok=False)
-        job = {'namespace': NAMESPACE, 'sessionId': 'warroom-' + uuid.uuid4().hex,
-               'requestId': uuid.uuid4().hex, 'packetDigest': digest,
-               'modelSelection': selected['model'], 'readOnlySelection': selected['permission'],
-               'provider': args.provider, 'model': args.model, 'effort': args.effort,
-               'identity': bridge.identity['identity'], 'status': 'dispatching'}
-        save_job(args.job, job)  # Persist IDs before dispatch; never blindly retry a timeout.
-        accepted = bridge.call('session.createAndStart', {
-            'sessionId': job['sessionId'], 'clientMessageId': job['requestId'],
-            'content': prompt, 'cwd': str(args.job.parent.resolve()),
-            'agentPreset': 'minimal', 'selections': selected})
-        if accepted.get('accepted') is not True:
-            raise AdapterError('DSH did not acknowledge the request.')
-        job['sessionId'] = accepted['sessionId']
-        job['externalSessionId'] = accepted.get('externalSessionId')
-        job['status'] = 'accepted'
+        # The model's working directory contains neither the exported materials nor this record.
+        workspace = args.job.parent / 'workspace'
+        workspace.mkdir(mode=0o700)
+        request = uuid.uuid4().hex
+        job = {'namespace': NAMESPACE, 'initialRequest': request, 'requestId': request,
+               'packetDigest': digest, 'provider': args.provider, 'model': args.model,
+               'effort': args.effort}
         save_job(args.job, job)
-        return {'job': str(args.job), 'accepted': True, 'state': state(bridge, job)}
+        fields = ['--effort', args.effort] if args.effort is not None else []
+        result = call('start', '--cwd', workspace.resolve(), '--request', request,
+                      '--review-model', args.provider, args.model, *fields, prompt=prompt)
+        return {**result, 'job': str(args.job), 'packetDigest': digest}
+
     job = read_job(args.job)
-    if args.command == 'cancel':
-        return bridge.call('session.interrupt', {'sessionId': job['sessionId']})
-    current = state(bridge, job)
     if args.command == 'follow-up':
-        if current.get('status') != 'idle':
-            raise AdapterError('Wait for idle before follow-up; approval is never auto-granted.')
-        if args.brief.stat().st_size > MAX_PACKET:
-            raise AdapterError('Follow-up exceeds 128 KiB.')
-        text = args.brief.read_text()
-        if not text.strip() or len(text.encode()) > MAX_PACKET:
-            raise AdapterError('Follow-up must be nonempty UTF-8 text under 128 KiB.')
-        request_id = uuid.uuid4().hex
-        job['requestId'] = request_id
-        save_job(args.job, job)
-        return bridge.call('session.startTurn', {
-            'sessionId': job['sessionId'], 'clientMessageId': request_id,
-            'content': text})
-    if args.command == 'status':
-        return current
-    pages = []
-    params = {'sessionId': job['sessionId'], 'limit': 10000, 'pageSize': 200}
-    while True:
-        page = bridge.call('session.getSnapshot', params)
-        pages.append(page)
-        cursor = page.get('nextCursor')
-        if not cursor:
-            break
-        if len(pages) >= 100:
-            raise AdapterError('Snapshot pagination exceeded limit.')
-        params['cursor'] = cursor
-    return summarize(current, pages, job)
+        # Serialize read/check/save/send for hosts returning acceptance asynchronously.
+        lock = args.job.with_name(args.job.name + '.lock')
+        with os.fdopen(os.open(lock, os.O_CREAT | os.O_NOFOLLOW | os.O_WRONLY, 0o600), 'w') as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX)
+            job = read_job(args.job)
+            return follow_up(args, call, job)
+    if args.command == 'cancel':
+        result = call('status', '--initial-request', job['initialRequest'], '--request', job['requestId'])
+        if not result.get('session_id'):
+            return result
+        return call('stop', '--task', result['task_id'])
+    return {**call('status', '--initial-request', job['initialRequest'], '--request', job['requestId']),
+            'packetDigest': job['packetDigest']}
+
+
+def follow_up(args, call, job):
+    current = call('status', '--initial-request', job['initialRequest'], '--request', job['requestId'])
+    if current.get('status') != 'completed':
+        raise AdapterError('A complete result for the previous review request is required before follow-up.')
+    with args.brief.open('rb') as stream:
+        text = stream.read(MAX_PACKET + 1).decode('utf-8')
+    prompt = review_prompt('Continue the same read-only evidence review. Do not use tools.\n' + text)
+    if not text.strip():
+        raise AdapterError('The follow-up brief is empty.')
+    job['requestId'] = uuid.uuid4().hex
+    save_job(args.job, job)
+    return call('send', '--task', current['task_id'], '--request', job['requestId'], prompt=prompt)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--endpoint', type=Path, default=Path.home()/'.dsh/agents-anywhere/bridge/endpoint.json')
+    parser.add_argument('--client', type=Path, default=os.environ.get('CODEX_DSH_CLIENT'))
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('inspect')
     start = commands.add_parser('start')
@@ -316,19 +211,14 @@ def main():
         if name == 'follow-up':
             command.add_argument('--brief', required=True, type=Path)
     args = parser.parse_args()
-    bridge = None
     try:
-        bridge = Bridge(args.endpoint)
-        result = execute(args, bridge)
+        client = client_path(args.client)
+        result = execute(args, lambda *fields, **kwargs: client_call(client, *fields, **kwargs))
         print(json.dumps(result, ensure_ascii=False))
         return 0
-    except (AdapterError, OSError, ValueError, KeyError, TypeError) as error:
-        # Do not print exception text: remote errors and endpoint files can contain secrets.
-        print(json.dumps({'status': 'blocked', 'reason': str(error) if isinstance(error, AdapterError) else 'Invalid packet, catalogs, job or local connection.'}))
+    except (AdapterError, OSError, ValueError, subprocess.TimeoutExpired) as error:
+        print(json.dumps({'status': 'blocked', 'reason': str(error)}))
         return 1
-    finally:
-        if bridge:
-            bridge.close()
 
 
 if __name__ == '__main__':

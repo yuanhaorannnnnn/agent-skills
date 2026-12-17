@@ -10,10 +10,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-_DSH_ROOT = os.environ.get("DSH_DATA_ROOT") or os.path.join("/media", os.environ.get("USER", ""), "2T")
+_DSH_ROOT = os.environ.get("DSH_DATA_ROOT")
+CANON_ROOT = (Path(_DSH_ROOT) / "Canon" if _DSH_ROOT else Path.home() / ".agents/canon").resolve()
 
 
-CANON_TASKS = Path(_DSH_ROOT) / "Canon" / "tasks"
+CANON_TASKS = CANON_ROOT / "tasks"
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> str:
@@ -39,7 +40,7 @@ def resolve_task_page(repo_root: Path) -> Path | None:
     # 1. Explicit override via env
     explicit = os.environ.get("CANON_TASK_PAGE")
     if explicit:
-        p = Path(explicit)
+        p = Path(explicit).expanduser().resolve()
         if p.exists():
             return p
 
@@ -148,7 +149,6 @@ def canon_update_card_suggestion(
     repo_root: Path, task_page: Path | None
 ) -> dict:
     """Return Canon paths that should be considered after wrapup."""
-    canon_root = Path(_DSH_ROOT) / "Canon"
     branch = run(["git", "branch", "--show-current"], cwd=repo_root)
     slug_source = (task_page.stem if task_page else
                    branch or repo_root.name)
@@ -157,11 +157,11 @@ def canon_update_card_suggestion(
 
     date = datetime.now().strftime("%Y%m%d")
     return {
-        "canon_root": str(canon_root),
-        "schema": str(canon_root / "SCHEMA.md"),
+        "canon_root": str(CANON_ROOT),
+        "schema": str(CANON_ROOT / "SCHEMA.md"),
         "task_page": str(task_page) if task_page else None,
         "suggested_update_card": str(
-            canon_root / "raw" / "update-cards" / f"{date}-{slug}-wrapup.md"
+            CANON_ROOT / "raw" / "update-cards" / f"{date}-{slug}-wrapup.md"
         ),
         "artifact_policy": "reference absolute paths; do not copy repo artifacts by default",
     }

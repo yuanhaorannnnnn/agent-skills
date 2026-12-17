@@ -1,12 +1,6 @@
-# Passdown runtime quirks
+# 会话解析差异
 
-## Agent-Specific Quirks
-
-- **Fresh conversation**: use passdown from the new conversation; do not `resume` or `fork` the old transcript when reducing conversation context.
-- **Codex guardian-wrapped sessions**: The real conversation is often in `>>> TRANSCRIPT` blocks inside `user_message` / `input_text`, not assistant `output_text`.
-- **Codex sessions are per-rollout**: Multiple JSONL files may exist per day. Use cwd first, then focus score, then recency.
-- **Pi**: Sessions are keyed by working directory. If multiple sessions exist, focus score ranks them before recency.
-- **DSH**: Sessions are zstd-compressed (`session.jsonl.zstd` under `~/.dsh/sessions/<slug>/<session-id>/`) and keyed by working directory + session id. User turns come from `user/message` events with `source.kind == "user"`; plugin/instruction injections are dropped, as are `reasoning` content blocks.
-- **Claude Code slug**: Project directory slug replaces both `/` and `_` with `-`.
-- **Same-runtime handoff**: Claude→Claude, Codex→Codex, Pi→Pi, DSH→DSH are valid. The source session JSONL may still be live; read only. Archive it only after a verified successor and only through the runtime's conversation lifecycle.
-- **DeepSeek/Gemini → GPT handoff (`review+passdown`)**: Non-GPT models have a higher incidence of mistaking static code observations for verified root causes, omitting sensitivity baselines, or advancing unverified hypotheses as facts. When a GPT model takes over a DeepSeek or Gemini session, it must run `review+passdown`: audit the source evidence, check real files/metrics on disk, downgrade unverified claims, and only then proceed.
+- Codex 每次 rollout 可生成独立 JSONL。同一天有多份时核对 cwd、主题和时间。Guardian 包装的对话可能在 `user_message` 或 `input_text` 的 `>>> TRANSCRIPT` 块中。
+- DSH 读取 `~/.dsh/sessions/<slug>/<session-id>/session.jsonl.zstd`。用户消息取 `source.kind == "user"` 的 `user/message`，排除插件注入和 reasoning 块。
+- Claude Code 项目目录的 slug 将 `/` 和 `_` 都替换为 `-`。
+- 历史 Pi 会话按工作目录定位，同目录多份记录按主题相关性筛选。

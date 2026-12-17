@@ -79,6 +79,14 @@ class MaterialRecallTests(unittest.TestCase):
         self.assertTrue(result.stdout, result.stderr)
         return json.loads(result.stdout)
 
+    def test_dossier_aliases_do_not_block_historical_summaries(self):
+        self.index.write_text(self.index.read_text().replace(
+            "- id: intent-harness", "- id: other\n  aliases: [example, other]\n  kind: dossier\n- id: intent-harness"
+        ))
+        hits = self._payload(self._run("query", "Intent 六原则"))["candidates"]
+        self.assertEqual(hits[0]["id"], "intent-harness-six-principles")
+        self.assertEqual(self._payload(self._run("query", "example"))["candidates"], [])
+
     def test_fuzzy_memory_clue_ranks_self_built_five_principles_first(self):
         result = self._run("query", "自建 harness 的几个品质，其中一条与模型能力解耦")
         payload = self._payload(result)

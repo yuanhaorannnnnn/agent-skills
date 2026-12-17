@@ -15,7 +15,7 @@ Shared resolution logic for reading and writing Canon task pages. All skills tha
 If the current context tracks a Yunxio demand or bug, the task page is:
 
 ```text
-/media/$USER/2T/Canon/tasks/<id>.md
+~/.agents/canon/tasks/<id>.md
 ```
 
 Examples: `JHBN-7679.md`, `154395.md`.
@@ -25,7 +25,7 @@ Examples: `JHBN-7679.md`, `154395.md`.
 User or caller provides a full path or slug. If the path is a slug (no directory), resolve to:
 
 ```text
-/media/$USER/2T/Canon/tasks/<slug>.md
+~/.agents/canon/tasks/<slug>.md
 ```
 
 ### 3. Project + branch
@@ -36,14 +36,14 @@ Use the repo's Canon project slug + current git branch:
 repo_root=$(git rev-parse --show-toplevel)
 project=$(basename "$repo_root")
 branch=$(git branch --show-current)
-candidate="/media/$USER/2T/Canon/tasks/${project}-${branch}.md"
+candidate="$HOME/.agents/canon/tasks/${project}-${branch}.md"
 ```
 
 Also scan task pages whose frontmatter `project` matches and whose `# Current State` or `## Tasks` content mentions the branch.
 
 ### 4. Semantic match
 
-Scan `/media/$USER/2T/Canon/tasks/*.md` and score candidates by:
+Scan `~/.agents/canon/tasks/*.md` and score candidates by:
 
 - frontmatter `title` contains words from the current work description
 - frontmatter `project` matches the current Canon project slug
@@ -58,9 +58,10 @@ Generate a kebab-slug from the task title. If the title contains no usable ASCII
 
 ```python
 import re
+from pathlib import Path
 slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
 slug = '-'.join(slug.split('-')[:4])  # max 4 words
-path = f"/media/$USER/2T/Canon/tasks/{slug}.md"
+path = Path.home() / ".agents/canon/tasks" / f"{slug}.md"
 ```
 
 Create with fresh frontmatter and the required stable-summary sections.
@@ -69,9 +70,9 @@ Create with fresh frontmatter and the required stable-summary sections.
 
 When updating an existing task page:
 
-### Stable summary (rewrite every save)
+### Stable summary (update changed sections)
 
-Replace the content of these sections entirely — do not append:
+Keep these sections current. Replace superseded summaries without repeating unchanged sections in Progress:
 
 ```markdown
 ## Goal
@@ -91,14 +92,14 @@ Merge new content into existing:
 | `## Tasks` | Toggle `[x]` for completed items; add new items; never delete |
 | `## Plan` | Update phase statuses; merge new decisions into table |
 | `## Findings` | Append new findings; deduplicate |
-| `## Progress` | Append new entries at top (newest first) |
+| `## Progress` | Record material results with evidence once, newest first |
 | `## Artifacts` | Add new entries; mark stale with `~~strikethrough~~` |
 | `## Evidence` | Add links; never remove | **Optional** |
 | `## Timeline` | Append dated entries (newest first) | **Optional** |
 
 ### YAML frontmatter
 
-Update on every save:
+Update applicable fields on material changes:
 
 - `updated`: current date
 - `status`: reflect current phase
@@ -108,7 +109,7 @@ Update on every save:
 
 ### Workflow skills — write task pages when durable state is needed
 
-`sanitize`, `tasking`, `repair`, and durable `execute` paths resolve the task page and apply the action-layer merge rules for their sections. Durable Execute paths record routing mode, resolved route, reason, models, scope, status/evidence, and delegation depth in `## Routing`; `execute --goal` adds a runtime brief; `execute --plan` additionally owns the Plan/Findings/Progress structure. Self-contained, reversible single-repository local direct edits need no new task page. Ad-hoc work with an existing task updates that page using the same contract.
+`sanitize`, `tasking`, `repair`, and durable `execute` paths resolve the task page and apply the action-layer merge rules for their sections. For delegated work, follow the [delegation contract](../skills/execute/references/delegation.md) and record the outcome in Progress. For `execute --goal`, add the absolute path of `goal.md` to Artifacts. Self-contained, reversible single-repository local direct edits need no new task page. Ad-hoc work with an existing task updates that page using the same contract.
 
 ### passdown — attaches hot context
 

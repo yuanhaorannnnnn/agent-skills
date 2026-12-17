@@ -1,23 +1,19 @@
-# Discussion Digest Intermediate Format
-
-Phase 1 输出——讨论分析的结构化 JSON。此文件既是 schema 也是 Phase 2 渲染器的输入契约。
-
-## Schema
+# 讨论摘要 JSON
 
 ```json
 {
   "title": "讨论标题",
-  "source_id": "GitHub Issue #42 / X Thread @user / Email Thread Re: topic",
-  "source_url": "原始讨论链接",
-  "participant_count": 8,
-  "message_count": 24,
-  "date_range": "2026-06-01 — 2026-06-08",
+  "source_id": "Issue #42",
+  "source_url": "https://example.org/discussion/42",
+  "participant_count": 1,
+  "message_count": 1,
+  "date_range": "2026-06-01",
   "tldr": "1-2 句话核心结论",
 
   "participants": [
     {
       "name": "显示名",
-      "role": "OP | Core | Reviewer | Commenter | Observer",
+      "role": "OP",
       "initial_stance": "初始立场（可简短）",
       "final_stance": "最终立场或 changed/unchanged",
       "representative_quote": "一句最能代表其立场的发言（原文）",
@@ -28,7 +24,7 @@ Phase 1 输出——讨论分析的结构化 JSON。此文件既是 schema 也�
   "timeline": [
     {
       "date": "2026-06-01",
-      "author": "发言者",
+      "author": "显示名",
       "text": "发言内容摘要",
       "is_key": true,
       "why_key": "Pivotal question / New evidence / Framework shift / Participant change"
@@ -37,10 +33,10 @@ Phase 1 输出——讨论分析的结构化 JSON。此文件既是 schema 也�
 
   "decisions": [
     {
-      "status": "decided | leaning | stalled",
+      "status": "decided",
       "summary": "决议内容",
       "detail": "详细说明",
-      "icon": "✅ | 🔧 | 🚫 | ⚠️ | 📋"
+      "icon": "✅"
     }
   ],
 
@@ -58,7 +54,7 @@ Phase 1 输出——讨论分析的结构化 JSON。此文件既是 schema 也�
 
 ## 字段约束
 
-- `participants[].role` 必须是枚举值
+- `participants[].role` 取 `OP / Core / Reviewer / Commenter / Observer`。`decisions[].status` 取 `decided / leaning / stalled`，可省略 `icon` 使用渲染器默认值。
 - `timeline` 最多 30 条，`is_key` 条目 ≤ 8 个
 - `decisions` 至少 1 条（没有决策也要写"无明确结论"）
 - `unresolved` 不能空——没有就是 `["无"]`

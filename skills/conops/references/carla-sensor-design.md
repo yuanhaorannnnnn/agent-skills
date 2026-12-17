@@ -1,64 +1,17 @@
-# CARLA Sensor Design Variant
+# CARLA 传感器开发方案
 
-Load this reference only for CARLA sensor development proposals. It specializes
-the adaptable CONOPS content checklist; no fixed section count is required.
+## 用户可见行为
 
-## Section 4: User-visible Behavior
+- Blueprint ID、与现有传感器的关系和兼容性。逐项列出可配置属性。
+- Python callback 类型、数据读取方式、frame 与 timestamp 语义、payload 生命周期和最小可运行示例。
+- DFS / Proto 消息、字段及单位、版本兼容性。未涉及时注明范围。
 
-Use these subsections when the corresponding interface exists:
+| 参数 | 默认值 | 含义和单位 | 有效范围 |
+|---|---|---|---|
+| <属性名> | <默认值> | <物理量> | <范围> |
 
-### 4.1 Blueprint
+## 数据与验证
 
-- blueprint id
-- relationship to existing sensor blueprints
-- exposed attributes, defaults, units, valid ranges, and compatibility
+沿 Unreal/C++ 数据类型、序列化、Python accessor、DFS / Proto 映射，核对坐标系、单位、时间戳和无效值。区分已有实现与获批设计。
 
-### 4.2 Python Callback
-
-- callback type
-- data access path
-- smallest runnable code example
-- timestamp/frame semantics and payload ownership when relevant
-
-### 4.3 DFS / Proto Data
-
-- message type
-- field list and units
-- serialization/version compatibility
-- explicitly state when DFS/Proto is out of scope
-
-### 4.4 Typical Configuration
-
-List every exposed parameter in a table:
-
-| Parameter | Default | Meaning / Unit |
-|---|---|---|
-
-Do not replace the table with "same as another sensor".
-
-## Section 7: Protocol and Data Model
-
-Cover only implemented or approved contracts:
-
-- Unreal/C++ sensor data type and serialization boundary
-- Python API payload and accessor
-- DFS/Proto message and field mapping
-- coordinate frame, units, timestamp, invalid-value convention
-- backward compatibility and versioning
-
-Separate declaration/parser existence from verified runtime support.
-
-## Section 9: Test Review Points
-
-Use relevant layers:
-
-1. compile/static contract
-2. blueprint discovery and attribute defaults
-3. Python callback and payload semantics
-4. runtime sensor output
-5. DFS/Proto transport
-6. reference or consistency comparison
-7. performance and packaging when in scope
-
-For every layer, distinguish planned, statically checked, built, runtime tested,
-and acceptance-threshold verified.
+按涉及的层次给出证据。静态声明、编译、Blueprint 注册和默认值、Python 回调、实际输出、DFS 传输、对照结果和验收阈值分别核实。性能和打包按本次范围检查。

@@ -1,35 +1,8 @@
-# Implementation checks
+# 界面实现检查
 
-Read when implementing or reviewing HTML/UI from a project or artifact design.
-The filename is retained for existing callers. This file checks whether the
-chosen expression works; it supplies no palette, font, symmetry, texture, card,
-spacing, transition, or component-style defaults.
+对照选定参考和项目约定，查看真实渲染中的构图、字体、形态、材质与交互。修复时保留作品特征，分别说明视觉偏差和使用问题。
 
-## Fidelity to the work
-
-Compare the actual render with the artifact's selected composition, typography,
-shape, material and interaction decisions. Fix deviations at their cause.
-Do not replace them with a generic template to make implementation easier.
-Pure black, saturated or muted colors, symmetry, asymmetry, flatness, texture,
-hard cuts and stillness are all available when the work calls for them.
-
-## Functional checks
-
-- Check text at its intended size and viewing conditions: no missing glyphs,
-  accidental clipping, unreadable contrast or unintended overlaps. Distinguish
-  an intentional crop from losing text needed to understand or use the work.
-- Verify hierarchy and reading order; keep numerical comparisons interpretable.
-  Text length, viewport changes and localization must not hide required content.
-- For interactive elements, verify keyboard operation, visible focus, semantic
-  labels and understandable state changes. Do not rely on color alone for status.
-- Check actual overflow, scrolling and responsive behavior. Choose layout
-  mechanisms and widths from the work's needs, not a prescribed grid or max-width.
-- Check loading, empty, error and active states where they exist; choose their
-  appearance from the artifact design. Respect reduced-motion preferences.
-- Verify content and provenance. Clearly label synthetic/demo data; realistic
-  looking sample values are not evidence of actual measurements.
-
-Record technical defects separately from artistic fidelity. A technically valid
-render can still fail to realize the work's identity; aesthetic strength cannot
-excuse broken interactions or misleading data. Passing these checks does not
-establish originality or user aesthetic acceptance.
+- 按目标字号和设备查缺字、裁切、层级、对比、重叠、滚动与阅读顺序。
+- 用长文本和实际数据检查换行、数值比较、窄屏及本地化。标明演示数据和实际来源。
+- 操作键盘和触屏，核对焦点、语义标签、状态提示和减少动态效果。状态需有颜色以外的提示。
+- 查看实际存在的加载、空、失败和选中状态。记录复现条件及影响。

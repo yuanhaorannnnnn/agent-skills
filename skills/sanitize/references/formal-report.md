@@ -1,39 +1,14 @@
-# Formal Report Contract
+# 正式技术报告
 
-Use this mode only for a formal, evidence-backed Markdown report covering an
-entire completed task or deliverable end to end. Require task-wide scope plus
-implementation and validation evidence.
+从 `~/.agents/canon/tasks/<task>.md` 及其引用的提交、测试、日志和交付物还原任务。旧 `.planning/conversations/` 和 `.agent-state/conversations/` 可补充当时背景。关键判断标明可核对的原始依据。
 
-## Source Priority
+按 `report_gate.py` 能识别的六个英文标题组织 Markdown：
 
-1. `/media/$USER/2T/Canon/tasks/<task>.md`
-2. linked commits, test/build results, reports, logs, and artifacts
-3. `.planning/conversations/` and `.agent-state/conversations/` as historical
-   secondary evidence
-4. current repository state for implementation facts
+1. **Abstract**　背景、问题、方案和主要结果。
+2. **Related Work**　比较过的路线与取舍依据。
+3. **Method**　技术选择、约束和代价。
+4. **Implementation**　模块分工、实现和数据流。
+5. **Evaluation**　对照验收条件列出实测和缺口，区分静态检查、构建、运行和基准测试。
+6. **Conclusion and Future Work**　结论、剩余风险和下一步。
 
-Build from repository evidence, not memory. If evidence is insufficient, state
-the gap and do not upgrade an unverified claim into a result.
-
-## Structure
-
-1. **Abstract** — background, problem, approach preview, key outcome
-2. **Related Works** — alternatives considered and why rejected
-3. **Method** — final technical selection, rationale, constraints, tradeoffs
-4. **Implementation** — code architecture, module organization, data flows
-5. **Evaluation** — tests, results, benchmarks, acceptance-criteria comparison
-6. **Conclusion and Future Work** — outcome, remaining risks, next steps
-
-## Rules
-
-- Keep scope on the completed task, not the whole repository.
-- Trace each claim to a Canon task page, planning record, commit, test, or other
-  explicit evidence.
-- Preserve the distinction between implemented, statically checked, built,
-  runtime tested, benchmarked, and not yet verified.
-- Save the report as a repo-local artifact unless the user specifies a path.
-- Record the artifact path in Canon; promote durable decisions and remaining
-  work, not a duplicate copy of the report.
-- A report covering only one defect's troubleshooting chronology belongs to
-  AfterAction.
-- A result expressible as wrong/correct/trigger belongs to Codify.
+默认保存在当前仓库，正文引用 Canon 任务路径、commit 或实际使用的过程记录。按[主文件](../SKILL.md)检查并登记绝对路径。

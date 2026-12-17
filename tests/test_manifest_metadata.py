@@ -30,6 +30,13 @@ class ManifestMetadataTests(unittest.TestCase):
                 self.assertTrue(set(skill["handoffs"]).issubset(names))
                 self.assertNotIn(skill["name"], skill["handoffs"])
 
+    def test_enabled_routes_have_enabled_destinations(self) -> None:
+        enabled = {s["name"]: s for s in MANIFEST["skills"] if s["enabled"]}
+        for name, skill in enabled.items():
+            for dest in skill["calls"] + skill["handoffs"]:
+                with self.subTest(caller=name, destination=dest):
+                    self.assertIn(dest, enabled)
+
     def test_user_invoked_skills_call_only_model_invoked_skills(self) -> None:
         skills = {skill["name"]: skill for skill in MANIFEST["skills"]}
         for skill in skills.values():

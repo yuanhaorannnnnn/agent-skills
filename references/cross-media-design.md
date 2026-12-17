@@ -3,13 +3,17 @@
 Use for visual design across media, including product pages, software UI, other
 pages, illustrations, presentations, documents, charts, maps and video, as well
 as project identity and explicit motion or sound direction.
-Cover owns the shared design contract. Each producer owns its artifact and
+
+This shared contract applies whether or not a skill is invoked. It takes
+precedence over conflicting Cover guidance. Cover applies it when creating or
+updating a reusable project DESIGN.md. Each producer owns its artifact and
 validation. No video renderer is installed or invoked by this reference.
 
-Apply shared judgment to the decisions actually within scope, alongside the
-producer's own rules. Explicit user instructions, established identity and
-selected specialized module contracts remain authoritative. Faithful edits or
-specified imagery do not require a new creative direction or outside references.
+Apply these rules within the requested scope. Explicit user instructions,
+fixed project constraints and specialized component contracts retain their
+scope as described in [Conflict resolution](#conflict-resolution).
+Faithful edits or specified imagery do not require a new creative direction
+or outside references.
 For autonomous design, carry the content, visual idea and any observed reference
 into the produced artifact. Before delivery, inspect the actual result and its
 use context where available; revise concrete defects within scope and disclose
@@ -42,49 +46,15 @@ agreed review to remaining consequential autonomous visual decisions. A named
 reference, color or shot does not exempt the entire work; do not search for
 additional references when the supplied material already answers the decisions.
 
-Match claims about references to the mode of observation. Search snippets alone
-do not constitute inspecting the work; source code or specifications may support
-structural decisions but do not by themselves show the visual result. State when
-the relevant visual, motion or audio evidence could not be directly observed.
+For Chinese or CJK-primary work, read [CJK typography](../skills/cover/references/cjk-typography.md) before
+setting display/body hierarchy, measure, or section labels. Before starting a
+new independent work, check the current watchlist in
+[Style routing](../skills/cover/references/style-routing.md#portfolio-habit-check) so recurring house
+devices require a subject-led rationale instead of drifting in by habit.
 
-For any visual creation or edit, including faithful local edits, use the existing
-delivery to give a concise read-only evidence hint when a material gap or
-version association needs clarification: what actual
-output or representative state was inspected; whether that observation can be
-associated with the delivered version; and which material views, states, resources
-or works were not covered. If the association or coverage is unverified, say so.
-Keep these as separate facts: a screenshot, local hash, search result or tool
-record alone does not prove the final delivery, complete coverage or quality.
-Where the delivery channel supports readback, compare the original bytes or
-same-algorithm digest of the object referenced by the actual delivery message
-or manifest with the inspected version. An old reference, draft, thumbnail or
-the same local path alone does not establish the current delivered object.
-For a mutable URL, this comparison covers only the time of readback; a match for
-one HTML file does not establish coverage of its scripts, data or other resources.
-When that readback is unavailable, keep the association unknown; do not upload
-or change delivery channels solely to manufacture a stronger status.
-Do not infer that an unrecorded check did not happen, or turn an unknown into a
-pass, exemption or automatic block. Follow the producer's medium-specific checks;
-this hint adds no new approval, file, reference search or creative exploration.
-
-At the end of a visual creation or edit, record one local self-reported telemetry
-event with `python3 ~/.agents/repos/agent-skills/scripts/visual_telemetry.py record`,
-using its closed-value options for medium, content idea, reference,
-inspection, delivery readback and coverage. Leave a field `unknown` when the
-fact is not known; `not_applicable` is for an actually inapplicable decision,
-not for an unobserved one. Use `reported_done` / `reported_match` only for the
-work actually performed, not for a prompt or a claimed plan.
-For `reference`, `reported_done` requires a reference actually inspected and a
-concrete choice informed by it; for `inspection`, it requires the actual result
-or relevant state to have been inspected. Use `mixed` for multiple media.
-For multiple works, summarize the authorized task conservatively: partial or
-unverified work must not be reported as fully completed. Duplicate records are
-possible; the recorder does not deduplicate tasks.
-The recorder stores no task content, file path, URL or image. Its failure is a warning and does not
-change the task outcome. It is not a hook or independent evidence: agents may
-omit it, and a report is not proof of attention, complete coverage or quality.
-To inspect only the recorded aggregate, use the same script with `report`;
-missing records are neither failures nor a count of all visual tasks.
+At delivery / closeout of any visual creation or edit (including faithful local
+edits), read [Delivery evidence](../skills/cover/references/delivery-evidence.md) for accurate reporting
+of what was inspected and the concise read-only evidence hint.
 
 For each work involving autonomous design or redesign, carry the following
 through production and the existing delivery, at a depth appropriate to the
@@ -145,13 +115,16 @@ without sharing a layout or visual skin. Use the existing delivery for reference
 evidence and tradeoffs; do not add a mandatory document or approval step beyond
 the feedback and user-requested review described above.
 
-For pages and video, resolve the direction through [Style routing](style-routing.md)
+For UI copy, omit secondary labels and descriptions that repeat what the heading
+or layout already makes clear. Keep text that clarifies meaning, consequences,
+or how to act, and preserve accessible names.
+
+For pages and video, resolve the direction through [Style routing](../skills/cover/references/style-routing.md)
 when it is not already established and the applicable workflow calls for it.
-Image generation follows the user's prompt;
-do not impose a style family or route it through the catalog unless the user
-explicitly requests routing. Honor any style named in the prompt directly. A style is independent from the content format: a launch
-film, tutorial, or test report needs its own narrative structure even when it
-shares an artistic direction.
+Image generation follows the user's prompt without mandatory catalog routing
+(see also `Each artifact has its own identity` below). A style is independent
+from content format: a launch film, tutorial, or test report needs its own
+narrative structure even when it shares an artistic direction.
 
 ## Reference collaboration and ownership
 
@@ -279,11 +252,9 @@ readability, focus visibility and truthful evidence within that expression.
 
 A style family is a vocabulary, not a finished design. For each new HTML
 artifact or film, the producing agent resolves a work-specific direction before
-production, even if a project already supplies tokens. Image generation follows
-the user's prompt without requiring a catalog family or extra art-direction step.
-Reuse the existing brief
-or conversation; no extra file, form, approval round beyond agreed review, or
-new style ID is required.
+production, even if a project already supplies tokens (image generation remains
+prompt-led). Reuse the existing brief or conversation; no extra file, form,
+approval round beyond agreed review, or new style ID is required.
 
 State the work's subject and intended effect, its central visual idea, the
 concrete signature choices and how they carry the content. Include what is
@@ -312,8 +283,7 @@ not to dictate the entire image. Inspect the actual material, distinguish image
 observation from text description, and connect an observed relationship to a
 concrete choice and its tradeoff. An art movement is optional vocabulary, not
 the starting point or a substitute for an idea. Preserve an explicitly supplied
-image prompt or direction and the identity of an existing work; do not impose a
-style route on image generation.
+image prompt or direction and the identity of an existing work.
 
 The user cites Anthropic's published work as a quality aspiration: its observed
 range of subject-specific visual ideas is a calibration reference, not a brand,
@@ -433,6 +403,16 @@ with performed validation and unresolved gaps. Breach may present the storyboard
 or review page; neither a player nor an animated HTML preview proves a film was
 rendered. If no video capability exists, report that boundary and deliver only
 the design work actually requested and completed.
+
+## Focused UI work
+
+For working alternatives with an interactive switcher, see [prototype](../skills/prototype/SKILL.md).
+For targeted tests, select by failure mode: [break-ui](../skills/break-ui/SKILL.md)
+for data boundaries, [interrupt-ui](../skills/interrupt-ui/SKILL.md) for mid-motion
+input, [fix-layout-shift](../skills/fix-layout-shift/SKILL.md) for displaced content.
+These are optional specialized procedures, not a mandatory suite.
+For touch-specific behavior read [Mobile interaction](../skills/cover/references/mobile-interaction.md).
+For requests to retain design feedback read [Design corrections](../skills/cover/references/design-corrections.md).
 
 ## Acceptance
 

@@ -6,7 +6,7 @@ Use this contract when a skill produces or updates durable context.
 
 ```text
 repo-local .agent-state / .planning / .research / .proposal = runtime execution buffers
-/media/$USER/2T/Canon = durable cross-project memory graph
+~/.agents/canon = durable cross-project memory graph
 ```
 
 Follow project document ownership and layout rules first. Tracked project documents (for example CARLA `Docs/`) remain the project source of truth; Canon records cross-project context, decisions and artifact references without replacing them. For projects retaining runtime scratchpads, do not delete them; promote durable facts into Canon. Explicitly authorized migrations may retire old directories.
@@ -50,27 +50,15 @@ raw/update-cards/  ingest bridge from runtime input to durable graph
 Schema and workflow references:
 
 ```text
-/media/$USER/2T/Canon/SCHEMA.md
-~/.agents/repos/agent-skills/references/skill-output-contract.md
+~/.agents/canon/SCHEMA.md
+~/.agents/references/skill-output-contract.md
 ```
 
 ## Required Behavior
 
-When a skill finishes work that changes durable knowledge or requires later handoff, ask:
+Local reversible work finished in one conversation needs no Canon record. For durable work, update the owning task or project directly when known. Record a result once in Progress with the evidence, link it from other pages, and keep the current summary accurate. Use Evidence for new links and Timeline for distinct state changes only when useful or required. Preserve existing history and mandatory workflow fields.
 
-1. Which Canon project page does this update?
-2. Which existing Canon task does this update, or does this need a new durable task?
-3. Which decision, pattern, workflow, or incident is supported?
-4. Which artifact proves the result?
-5. Which pages need backlinks?
-
-Self-contained, reversible single-repository edits that finish in the current conversation need no new task page or update card. Otherwise, if a durable answer is non-empty, create or update a Canon update card under:
-
-```text
-/media/$USER/2T/Canon/raw/update-cards/
-```
-
-Then merge stable facts into the relevant Canon pages when the durable target is clear.
+Use raw/update-cards/ for unmerged inputs, changes needing separate review, or an explicit workflow requirement. Do not duplicate a completed task update in a second card. Memory candidate approval rules and external receipts still apply.
 
 ## Artifact Policy
 

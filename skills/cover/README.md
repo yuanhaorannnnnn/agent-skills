@@ -53,31 +53,32 @@ This is a shortened shape, not a reusable default palette:
 ```yaml
 ---
 version: alpha
-name: Research Wiki
-description: Dense analytical reading with a warm, restrained editorial entry.
+name: System Boundary Spec
+description: High-contrast structural reading with an asymmetric metadata rail.
 ---
 
 colors:
-  primary: "#..."
+  ground: "#..."
+  figure: "#..."
   ink: "#..."
-  canvas: "#..."
-  surface-card: "#..."
-  success: "#..."
-  warning: "#..."
-  error: "#..."
+  body: "#..."
+  accent: "#..."
+  signal-ok: "#..."
+  signal-warn: "#..."
+  signal-error: "#..."
 
 typography:
-  display-lg: { fontFamily: "...", fontSize: 48px }
-  body-md: { fontFamily: "...", fontSize: 16px }
-  code: { fontFamily: "...", fontSize: 14px }
+  display-lg: { fontFamily: "...", fontSize: 36px }
+  body-md: { fontFamily: "...", fontSize: 15px }
+  code: { fontFamily: "...", fontSize: 13px }
 
 spacing:
   unit: 4px
-  section: 72px
+  section: 64px
 
 components:
-  evidence-card:
-    rule: "Keep the source and measurement close to the claim."
+  evidence-register:
+    rule: "Keep the source and measurement adjacent to the claim."
 ```
 
 A useful `DESIGN.md` contains enough direction to make later artifacts agree,
@@ -86,11 +87,12 @@ bag of disconnected fashionable tokens.
 
 ## How it connects to the visual workflow
 
-`cover` establishes the reusable project contract. The producing agent resolves
+`cover` applies the shared cross-media rules to the reusable project contract.
+The producing agent resolves
 the artifact direction and selects a layout for the reader task, adapting it to
 that direction. Website specifications supply useful implementation references;
 the art catalog supplies expressive vocabulary. Neither is a compulsory menu.
-See [reference collaboration and ownership](references/cross-media-design.md)
+See [reference collaboration and ownership](../../references/cross-media-design.md)
 for priorities, scoped overrides and one-off work without a new DESIGN.md. For an
 evidence-heavy page, the same system can allow an editorial header while
 keeping charts, tables, code, screenshots, and status signals analytical.
@@ -132,7 +134,7 @@ Cover selects and adapts references → project DESIGN.md records identity →
 Breach renders HTML; image and video capabilities produce their own formats.
 An HTML storyboard or preview is not an exported film.
 
-The [cross-media contract](references/cross-media-design.md) specifies ownership,
+The [cross-media contract](../../references/cross-media-design.md) specifies ownership,
 optional DESIGN fields, evidence, and video handoff. The
 [reference pool](references/visual-references.md) includes art and launch films
 with explicit inspection limits. Neither requires a new video skill to exist.
@@ -140,15 +142,19 @@ with explicit inspection limits. Neither requires a new video skill to exist.
 ## Related artifacts
 
 - [`SKILL.md`](SKILL.md): agent-facing trigger, synthesis and gate contract.
+- [`cjk-typography.md`](references/cjk-typography.md): Chinese/CJK type voice, measure, weight, punctuation, and offline font strategy.
+- [`delivery-evidence.md`](references/delivery-evidence.md): delivery-stage read-only evidence hint.
 - [`implementation-anti-slop.md`](references/implementation-anti-slop.md):
   functional implementation checks; read only when building or reviewing UI from a
   generated specification.
+- [`portfolio_scan.py`](scripts/portfolio_scan.py): cross-artifact habit frequency scan and contact-sheet generator.
 - [`synthesis_gate.py`](scripts/synthesis_gate.py): deterministic output gate.
 
 ## Rendered comparison
 
-The same research-Wiki content is shown before and after the design system is
-applied. The comparison is a local, reproducible HTML render:
+The same technical note rendered under two distinct, non-default directions
+(a cold asymmetric Swiss grid vs a dark precision console — neither using warm
+paper cards). The comparison is a local, reproducible HTML render:
 
 ![Rendered comparison](examples/before-after.png)
 
@@ -157,19 +163,11 @@ Inspect the [HTML source](examples/before-after.html) to reproduce the PNG.
 
 ## Extensible style selection
 
-The [style-routing contract](references/style-routing.md) separates new source
-registration, evidence-based visual observation, candidate matching, project
-selection and renderer handoff. The JSON catalog supplies stable IDs and
-medium treatments; adding a reference or style does not require per-style code.
-The CLI reports selected/proposed/ambiguous/insufficient states with evidence,
-not a fictional visual-recognition confidence score. It validates agent-observed
-features; it does not watch films. Existing project specifications remain valid.
-
-
-A catalog selection resolves a family, not a finished work. Each new HTML
-artifact and video needs a subject-led visual idea and signature choices;
-image generation follows the user's prompt without mandatory catalog routing.
-Serious `lieflat-charts` graphs follow their own data, template and visual rules;
-shared tokens do not authorize copying the last composition. Functional checks
-verify readability and operation without prescribing an aesthetic. Final
-artistic review remains tied to the rendered work, not the routing status.
+The [style-routing contract](references/style-routing.md) separates source
+registration, evidence-based observation, candidate matching, portfolio habit
+monitoring (`scripts/portfolio_scan.py`), and renderer handoff. The catalog
+covers historical painting movements plus graphic-design / editorial vocabularies;
+adding a reference or direction requires no per-style code. Ownership,
+conflict resolution, CJK typography, and delivery evidence live in
+`../../references/cross-media-design.md`, `references/cjk-typography.md`, and
+`references/delivery-evidence.md`.

@@ -9,9 +9,9 @@ Workflow skills are not just instructions. They create state transitions. Every 
 Use this contract together with:
 
 ```text
-~/.agents/repos/agent-skills/references/canon-output-contract.md
-~/.agents/repos/agent-skills/references/review-gate.md
-/media/$USER/2T/Canon/SCHEMA.md
+~/.agents/references/canon-output-contract.md
+~/.agents/references/review-gate.md
+~/.agents/canon/SCHEMA.md
 ```
 
 ## Required Surfaces
@@ -42,7 +42,7 @@ Code-producing workflows should converge on this spine unless the skill explicit
 Plan/Fix brief
   -> implementation
   -> local or monitored validation
-  -> Review Gate
+  -> risk-based review
   -> traceback when a design/fix plan exists
   -> sanitize or workflow-specific closeout
 ```
@@ -78,15 +78,7 @@ Infra tasks should use `report_scope: infra` and `weekly: false` unless the user
 
 ## Review Gate Contract
 
-When Review Gate applies to durable work, record the result in the Canon task page; local direct work reports it in the current response:
-
-```text
-Findings: blocker/non-blocker summary
-Evidence: review command, reviewer/runtime, validation artifacts, validation task ids
-Timeline: review_passed | review_blocked | review_skipped
-```
-
-Do not proceed to commit, Closeout, Turnover, or sanitize when Review Gate is blocked unless the user explicitly waives the blocker.
+Use [risk-based review](review-gate.md). Record the verdict once with the evidence. Never publish or advance a blocked handoff without explicit waiver.
 
 ## Handoff Rule
 
@@ -98,13 +90,6 @@ A downstream agent should be able to resume durable or handed-off work from only
 
 If that is not true, the workflow output is incomplete.
 
-## Telemetry
-
-After a mode reaches its final local verdict, emit one event using the shared
-contract in `references/skill-telemetry.md`. Use `trigger=workflow` when called by
-another skill. Telemetry does not replace gate files or Canon evidence and must
-not contain task content.
-
 ## Gotchas
 
 - Do not treat runtime scratchpads (`.proposal`, `.planning`, `.agent-state`) as durable source of truth. They are execution buffers; Canon owns cross-project context. Project rules may instead define tracked documents (such as CARLA `Docs/`) as the project source of truth; preserve those documents and index decisions/artifact references in Canon.
@@ -114,4 +99,4 @@ not contain task content.
 
 ## 钉钉文档交付终点
 
-所有已授权的钉钉文档输出统一遵循 `~/.agents/repos/agent-skills/references/dingtalk-delivery-routing.md`（按实际受众在“我的文档”与“OASIS仿真产品开发”知识库间选择并实时核验目录、权限与防重；不新增发送、通知或历史批量迁移授权）。
+所有已授权的钉钉文档输出统一遵循 `~/.agents/references/dingtalk-delivery-routing.md`（按实际受众在“我的文档”与“OASIS仿真产品开发”知识库间选择并实时核验目录、权限与防重；不新增发送、通知或历史批量迁移授权）。

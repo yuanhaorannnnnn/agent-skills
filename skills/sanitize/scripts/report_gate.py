@@ -9,7 +9,8 @@ import os
 import json, sys
 from pathlib import Path
 
-_DSH_ROOT = os.environ.get("DSH_DATA_ROOT") or os.path.join("/media", os.environ.get("USER", ""), "2T")
+_DSH_ROOT = os.environ.get("DSH_DATA_ROOT")
+CANON_ROOT = (Path(_DSH_ROOT) / "Canon" if _DSH_ROOT else Path.home() / ".agents/canon").resolve()
 
 REQUIRED_SECTIONS = [
     "Abstract", "Related Work", "Method", "Implementation", "Evaluation", "Conclusion",
@@ -30,7 +31,9 @@ def check_sections(p):
 
 def check_evidence_cited(p):
     text = Path(p).read_text() if Path(p).exists() else ""
-    has_canon = f"{_DSH_ROOT}/Canon/tasks/" in text
+    has_canon = any(prefix in text for prefix in (
+        f"{CANON_ROOT}/tasks/", "~/.agents/canon/tasks/", f"{Path.home()}/.agents/canon/tasks/",
+    ))
     has_planning = ".planning/" in text or ".agent-state/" in text
     has_commit = "commit" in text.lower()
     ok = has_canon or has_planning or has_commit

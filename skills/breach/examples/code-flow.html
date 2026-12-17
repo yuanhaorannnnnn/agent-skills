@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双目异步读回 · 流程示例</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f8faff; --ink:#101622; --blue:#1641e6; --grey:#445267;
+  --font:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink); font-family:var(--font); background:#e3e9f4;
+}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{display:grid;min-height:100svh;place-items:center}
+main{width:min(1060px,100%);display:grid;grid-template-columns:36fr 64fr;background:var(--paper)}
+header{position:relative;isolation:isolate;overflow:hidden;color:white;background:var(--blue);padding:clamp(32px,4vw,60px) 0 0 clamp(28px,3.6vw,52px)}
+h1{font-size:clamp(46px,5.7vw,75px);letter-spacing:-.055em;font-weight:700;line-height:1.13}
+h1 span{display:block}
+header p{display:flex;gap:1em;align-items:center;color:#e1edff;font-size:clamp(15px,1.45vw,19px);margin-top:22px}
+header p span{font:500 1em/1.4 ui-monospace,"DejaVu Sans Mono",monospace}
+.optics{position:absolute;bottom:0;left:0;width:100%;z-index:-1;overflow:visible}
+section{padding:clamp(30px,3.2vw,48px) clamp(34px,4.6vw,64px);min-width:0}
+h2{display:flex;align-items:baseline;line-height:1.34;letter-spacing:-.028em;font-size:clamp(21px,2.1vw,28px);font-weight:650}
+h2 span{color:var(--grey);font-size:.66em;letter-spacing:0;font-weight:500;min-width:4.6em}
+figure+figure,footer{margin-top:clamp(26px,3vw,40px)}
+.flow{display:block;width:100%;margin-top:clamp(14px,1.6vw,22px);overflow:visible;color:var(--ink);font:500 14px var(--font);text-anchor:middle;fill:currentColor}
+.note{margin-top:.7em;color:var(--grey);font-size:clamp(15px,1.42vw,18px);line-height:1.65;text-wrap:pretty}
+footer{border-top:2px solid var(--ink);padding-top:clamp(18px,2vw,28px)}
+footer h2 span{color:var(--blue)}
+footer p b{color:var(--ink);font-weight:650}
+.library{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:820px){
+ body{display:block;background:var(--paper)}
+ main{display:block;max-width:600px;margin:auto}
+ header{padding:clamp(24px,6.5vw,40px) 6%;min-height:clamp(135px,36vw,188px);display:flex;justify-content:center;flex-direction:column}
+ h1{font-size:clamp(31px,8.6vw,49px);line-height:1.16}
+ h1 span{display:inline}
+ header p{margin-top:12px;font-size:clamp(13px,3.4vw,17px)}
+ .optics{width:37%;left:auto;right:-1.5%;bottom:auto;top:48%;transform:translateY(-50%) rotate(-22deg)}
+ section{padding:clamp(25px,7vw,40px) 6% 28px}
+ h2{font-size:clamp(17px,4.8vw,25px)}
+ h2 span{font-size:.74em;min-width:4.2em}
+ .flow{font-size:15px;margin-top:16px}
+ .note{font-size:clamp(14px,3.8vw,17px)}
+ figure+figure,footer{margin-top:clamp(25px,7.2vw,40px)}
+ footer{padding-top:18px}
+}
+@media(max-width:355px){
+ section{padding-inline:5%}
+ h2{font-size:16px}
+ h2 span{min-width:3.9em}
+ .flow{font-size:16px}
+}
+@media print{body{min-height:0;background:white}main{break-inside:avoid}html{print-color-adjust:exact}}
+
+/* 每张图各自内联所需图例，泳道按角色固定。 */
+body{font-variant-numeric:tabular-nums}
+main{width:min(1100px,100%)}
+section{padding:clamp(26px,3vw,38px) clamp(30px,3.6vw,44px)}
+h1{font-size:clamp(44px,5.3vw,69px)}
+figure+figure,footer{margin-top:clamp(24px,2.4vw,34px)}
+h2{font-size:clamp(20px,2vw,26px)}
+h2 span{min-width:4.25em}
+footer{padding-top:20px}
+.note{line-height:1.6;font-size:clamp(15px,1.32vw,17px);margin-top:8px}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.42em 1.25em;margin:0 0 1.5em;color:var(--grey);font-size:clamp(13px,1.18vw,16px)}
+.legend span{display:inline-flex;align-items:center;gap:.43em;white-space:nowrap}
+.legend svg{width:1.42em;height:1em}
+.flow{margin-top:14px;font-size:14px;line-height:1.1}
+.flow .who{text-anchor:start;fill:var(--grey);font-weight:500}
+.flow .quiet{fill:#475773;font-weight:400;paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+.flow .rev{fill:white}
+.flow .accent{fill:var(--blue);font-weight:650}
+.flow .device{font:600 11px ui-monospace,monospace;fill:var(--blue)}
+.flow .base{stroke:#c9d3e4;stroke-width:1;stroke-dasharray:3 4}
+.flow .edge,.flow .link{fill:none;stroke:var(--ink);stroke-width:1.65;stroke-linejoin:round}
+.flow .edge{marker-end:url(#to)}
+.flow .signal{fill:none;stroke:var(--blue);stroke-width:1.7;stroke-linejoin:round;stroke-dasharray:4 2;marker-end:url(#notify)}
+@media(max-width:820px){
+ h1{font-size:clamp(27px,7.85vw,44px)}
+ header{padding:20px 5.4%;min-height:clamp(118px,32vw,180px)}
+ header p{margin-top:10px}
+ .optics{width:34%;right:-1.5%;top:48%;transform:translateY(-50%) rotate(-14deg)}
+ section{padding:20px 5.4% 26px}
+ h2{font-size:clamp(17px,4.55vw,24px)}
+ h2 span{min-width:3.92em}
+ .flow{font-size:15px;margin-top:11px}
+ .note{font-size:clamp(14px,3.7vw,17px)}
+ .legend{font-size:clamp(12px,3.42vw,16px);gap:.44em 1.04em;margin-bottom:1.45em}
+ figure+figure,footer{margin-top:23px}
+ footer{padding-top:15px}
+}
+@media(max-width:355px){
+ section{padding:17px 4.2% 20px}
+ h2{font-size:16px}
+ .flow{font-size:15.5px}
+ .legend{gap:.4em .75em}
+ .legend span{gap:.3em}
+ figure+figure,footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<svg class="library" aria-hidden="true">
+<defs>
+ <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+  <rect width="6" height="6" fill="#e8eeff"/><path d="M0 0V6" stroke="#94aefb" stroke-width="2.2"/>
+ </pattern>
+ <marker id="to" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="var(--ink)"/></marker>
+ <marker id="notify" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4 0 8Z" fill="var(--blue)"/></marker>
+ <g id="pulse" stroke="var(--blue)" stroke-width="2" fill="var(--paper)"><path d="M0 -8L8 0 0 8 -8 0Z"/><circle r="2" fill="var(--blue)"/></g>
+ <g id="end"><path d="M0 -11V11" stroke="var(--blue)" stroke-width="2.4"/><circle r="4.5" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/></g>
+</defs>
+</svg>
+<main>
+ <header>
+  <h1>双目<span>异步读回</span></h1>
+  <p><span>流程示例</span>示意时序</p>
+  <svg class="optics" viewBox="0 0 360 352" aria-hidden="true">
+   <defs><g id="lens" fill="none" stroke="currentColor" stroke-width="1.4">
+    <circle r="82"/><circle r="72"/><circle r="62"/><circle r="52"/><circle r="42"/><circle r="32"/><circle r="22"/>
+    <circle r="12" stroke-width="3"/><circle r="3" fill="currentColor"/>
+  </g>
+ </defs>
+   <g stroke="#a6e1ff" fill="none" stroke-width="1.25">
+    <path d="M-20 302L180 4 380 302 M-20 302L180 66 380 302 M-20 302L180 119 380 302 M-20 302L180 166 380 302"/>
+    <path d="M0 244H360M0 260H360M0 276H360M0 292H360" opacity=".64"/>
+   </g>
+   <g fill="var(--blue)" stroke="white" stroke-width="2">
+    <path d="M-15 270a100 100 0 0 1 200 0v92H-15Z"/>
+    <path d="M175 270a100 100 0 0 1 200 0v92H175Z"/>
+   </g>
+   <use href="#lens" x="85" y="270" color="white"/><use href="#lens" x="275" y="270" color="white"/>
+   <path d="M180 4V166" stroke="white" stroke-dasharray="2 5"/>
+   <circle cx="180" cy="4" r="6" fill="#deff7f"/>
+
+  </svg>
+ </header>
+ <section aria-label="流程对照">
+  <div class="legend" aria-label="图例"><span><svg class="flow" style="margin:0" viewBox="0 0 22 16" aria-hidden="true"> <rect x="1" y="2" width="20" height="12" rx="2" fill="var(--ink)"/></svg>执行</span><span><svg class="flow" style="margin:0" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="2" fill="url(#hatch)" stroke="var(--blue)"/></svg>阻塞</span><span><svg class="flow" style="margin:0" viewBox="0 0 22 16" aria-hidden="true"><use href="#pulse" transform="translate(11 8) scale(.84)"/></svg>双眼就绪</span><span><svg class="flow" style="margin:0" viewBox="0 0 22 16" aria-hidden="true"><path class="edge" d="M1 8H20"/></svg>依赖</span></div>
+  <figure>
+   <h2><span>改前</span>渲染线程等 GPU 完成拷贝</h2>
+   <svg class="flow" viewBox="0 0 376 124" role="img" aria-label="CPU 渲染线程提交读回后阻塞，GPU 拷贝左右眼图像，查询完成后渲染线程映射。">
+    <text class="who" x="1" y="16"><tspan class="device">CPU</tspan><tspan x="1" dy="16">渲染线程</tspan></text><path class="base" d="M82 20H374"/>
+<text class="who" x="1" y="58"><tspan class="device">CPU</tspan><tspan x="1" dy="16">后台任务</tspan></text><path class="base" d="M82 62H374"/>
+<text class="who" x="1" y="109">GPU</text><path class="base" d="M82 104H374"/>
+<rect x="82" y="6" width="57" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="110.5" y="25">提交</text>
+<rect x="316" y="6" width="58" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="345.0" y="25">映射</text>
+<rect x="160" y="90" width="119" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="219.5" y="109">拷贝左右图</text>
+<path class="edge" d="M139 20H149V104H158"/><rect x="160" y="6" width="119" height="28" rx="3" stroke="var(--blue)" fill="url(#hatch)"/><text class="" x="219.5" y="25">阻塞等待</text>
+<text class="quiet" x="225" y="67">未参与</text><path class="edge" d="M279 104H295V20H314"/><use href="#pulse" x="295" y="20"/>
+   </svg>
+  </figure>
+  <figure>
+   <h2><span>怎么改</span>后台轮询，渲染线程继续工作</h2>
+   <svg class="flow" viewBox="0 0 376 124" role="img" aria-label="CPU 渲染线程继续工作，CPU 工作线程在后台轮询两眼的 GPU fence。都就绪后由渲染线程映射。">
+    <text class="who" x="1" y="16"><tspan class="device">CPU</tspan><tspan x="1" dy="16">渲染线程</tspan></text><path class="base" d="M82 20H374"/>
+<text class="who" x="1" y="58"><tspan class="device">CPU</tspan><tspan x="1" dy="16">后台任务</tspan></text><path class="base" d="M82 62H374"/>
+<text class="who" x="1" y="109">GPU</text><path class="base" d="M82 104H374"/>
+<rect x="82" y="6" width="57" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="110.5" y="25">提交</text>
+<rect x="316" y="6" width="58" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="345.0" y="25">映射</text>
+<rect x="160" y="90" width="119" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="219.5" y="109">拷贝左右图</text>
+<path class="edge" d="M139 20H149V104H158"/><rect x="160" y="6" width="119" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="219.5" y="25">继续工作</text>
+<rect x="160" y="48" width="119" height="28" rx="3" stroke="none" fill="var(--ink)"/><text class="rev" x="219.5" y="67">轮询 GPU fence</text>
+<path class="edge" d="M149 62H158"/><path class="edge" d="M279 104H295V72"/><path class="edge" d="M279 62H295V20H314"/><use href="#pulse" x="295" y="62"/>
+   </svg>
+   <p class="note">后台任务由 CPU 工作线程执行。若两眼都已就绪，渲染线程直接映射，跳过轮询。</p>
+  </figure>
+  <footer>
+   <h2><span>现在</span>按提交顺序交付</h2>
+   <p class="note">示例中，后台任务等待拷贝完成。渲染线程在数据就绪后映射图像。</p>
+  </footer>
+ </section>
+</main>
+<!-- BREACH_PROVENANCE
+layout_name="Aligned comparison by role"
+layout_source="https://web.dev/static/articles/optimize-long-tasks/image/a-depiction-how-breaking-999bc2dd02872.png"
+style_name="Optical line study"
+style_source="https://www.ibm.com/design/language/static/a524613d07ca5d63b36b6536b92c33c3/a5df1/line-7.png"
+art_direction="Cobalt ground, optical line illustrations, fixed rows"
+medium="page"
+artifact_idea="Keep the GPU copy fixed. Contrast a blocked render thread with background fence polling."
+reference_roles="The two comparison rows follow web.dev. The original title art uses the IBM contour and line approach."
+scoped_overrides="Ordered steps, illustrative spacing only. Generic illustration without timing or performance data."
+-->
+</body>
+</html>

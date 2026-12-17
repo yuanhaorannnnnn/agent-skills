@@ -7,11 +7,9 @@ structured digest of a multi-party discussion.
 `SKILL.md` is the agent-facing execution contract. This README is a short guide
 to choosing the route and checking the resulting artifact.
 
-Breach is the general HTML presentation layer; designs, test reports, and
-discussions can all use it. The caller owns the content contract and facts;
-`paperwork` governs technical writing when authoring is needed. `conops` is a
-technical-design content workflow, so it composes with Breach rather than
-competes for content topics:
+Breach renders designs, test reports, and discussions as HTML. The caller owns
+the facts and content. Use `paperwork` as needed for complex synthesis or
+evidence review.
 
 - Technical design, Markdown → `conops`.
 - Technical design, HTML → `conops` content + Breach General page rendering.
@@ -45,9 +43,7 @@ source or write a new `DESIGN.md` as part of page generation.
 
 When the selected style defines `content-modes`, record the chosen mode in
 `BREACH_PROVENANCE` as `content_mode`. A content mode changes treatment inside
-this artifact; it does not change the renderer or authorize rewriting supplied
-prose. `eli5` is an optional General-page profile for an explicit beginner
-request. Keep qualifiers, uncertainty, and evidence intact.
+this artifact. Keep the renderer, approved prose, qualifiers, and evidence intact.
 
 Every General page carries exact source paths in an HTML comment and a concise
 visible footer. Absolute paths belong in the comment, not in the visible UI.
@@ -88,15 +84,13 @@ for the deterministic command-line renderer.
 The caller or an upstream workflow owns source acquisition, factual analysis,
 and evidence quality. `breach` owns HTML structure, visual integration, and
 provenance. Approved content can arrive directly without a Markdown file.
-For `conops`, use General page mode: `html` delivers HTML alone; `both` derives
-HTML from the Markdown maintenance source. Preserve all 14 sections and scope
-lists so Conops can check the final HTML directly with its quality gate. Breach
-rendering and visual checks still apply.
+For `conops`, use General page mode. `html` delivers HTML alone. `both` derives
+HTML from the Markdown maintenance source. Preserve the sections and evidence
+selected by the caller. Breach rendering and visual checks still apply.
 
 It must not turn an inference into a fact, strengthen an approved
 conclusion, or claim that static rendering proves runtime behavior.
 
-For technical narrative, use the content-writing workflow before rendering.
 For charts, include one only when real quantitative data or an honest
 relationship graph supports an independent conclusion; do not invent scores,
 weights, benchmarks, or decorative KPIs. A chart, when used, keeps both its
